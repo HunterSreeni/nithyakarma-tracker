@@ -28,7 +28,7 @@ AdMob, local-notifications, in-app-review, share sheet, haptics, OAuth deep link
 a different screen.
 
 ## Test layers
-- **Unit** (Vitest + Testing Library + jsdom) - pure logic (`utils/`), hooks, components. 61 test files.
+- **Unit** (Vitest + Testing Library + jsdom) - pure logic (`utils/`), hooks, components. 55 test files, 526 tests (11 Nov 2026).
 - **Integration** (SQL via Supabase MCP, always `begin;...rollback;`) - RPCs, RLS, triggers, constraints, grants (`supabase/tests/integration-assertions.sql`, 27 numbered sections). Run manually via Supabase MCP `execute_sql`, never in CI.
 - **Deno** (`supabase/functions/_shared/observanceMatch.test.ts`) - the tharpanam/observance rule-matching engine. Runs in CI as of 2026-07-23 (`edge-functions` job) - the first Deno test ever wired into CI.
 - **E2E web** (Playwright, `app/e2e/*.spec.js`) - full flows against a real built app + live Supabase.
@@ -150,7 +150,7 @@ automatic coverage than exists. Three parallel jobs on every PR and push to `mai
 
 | Job | Runs | Notes |
 |---|---|---|
-| `verify` | `npm run lint` -> `npm run test` (all Vitest, 61 files) -> `npm run build` | Full unit/component/hook/util suite, real gate |
+| `verify` | `npm run lint` -> `npm run test` (all Vitest, 55 files / 526 tests as of 11 Nov 2026) -> `npm run build` | Full unit/component/hook/util suite, real gate |
 | `edge-functions` | `deno test supabase/functions/_shared/observanceMatch.test.ts` + `deno test supabase/functions/_shared/dayComplete.test.ts` | `dayComplete.test.ts` added 2026-08-06 (fixed the 8am/8pm nudge push firing after the streak was already secured via a different practice, or via 1-of-3 sandhya slots); `send-reminders`'s `Deno.serve` handler itself still has **zero** test coverage - only its extracted pure helpers do. 2026-11-09 (L2): the per-user gate (archived rows, day completion, male + active Sandhya, once per slot) moved to `_shared/reminderGate.ts` with `reminderGate.test.ts`; the job's `deno test supabase/functions/_shared/` picks it up automatically |
 | `e2e` | `npx playwright test --grep-invert "@destructive"` | Excludes any test titled with `@destructive` |
 
@@ -606,6 +606,22 @@ Malayalam without a screenshot showing it needs it.
 | Switching views and stepping raises no uncaught exceptions or app console errors (Cloudflare RUM beacon CORS noise on localhost is filtered) | E2E(`calendar.spec.js`) | ✅ |
 
 > **Running e2e locally:** use `VITE_TURNSTILE_SITE_KEY="" npx playwright test --grep-invert "@destructive|@manual"`. A plain `npx playwright test` picks up the real Turnstile key from `app/.env`, which never resolves for a Playwright-driven browser (`--headed` does not help - it is the driver fingerprint, not headlessness), and 3 `auth-negative` specs then fail on a stuck "Verifying..." button. CI omits the key deliberately - see the comment in `ci.yml`.
+
+### State machine audit fixes (2026-11-09, #153 / #154)
+| Case | Layer | Status |
+|---|---|---|
+| F1: Gate shows Onboarding only when `profileStatus` is `absent`; spinner while loading, Retry on error, offline notice offline | Unit (`App.profile-status.test.jsx`, `useAuth.test.jsx` profileStatus) + E2E(W, `journey.spec.js` onboarding) | ✅ |
+| F2: onboarding retry after a partial failure finishes instead of a duplicate-key loop; a failed Sandhya insert is surfaced; a family add that fails after the child exists closes the form (no duplicate child) | Unit (`useAuth.test.jsx` retry-safe, `ProfilePage.test.jsx` partial failure) | ✅ |
+| F4: suggested practices / add-practice catalog / notification pref read show an error with Retry, never an empty list | Unit (`TodayPage.test.jsx`, `useNotifications.test.jsx`) | ✅ |
+| F3: per-card saving state - finishing card A never re-enables card B mid-save; second tap ignored | Unit (`TodayPage.test.jsx`, mutation-checked against the old code) | ✅ |
+| F5: one notification toggle at a time | Unit (`useNotifications.test.jsx`) | ✅ |
+| F6: celebration first, tier-up after it is dismissed (explicit queue) | Unit (`TodayPage.test.jsx`) | ✅ |
+
+### Android release build (manual workflow, 2026-11-11)
+| Case | Layer | Status |
+|---|---|---|
+| `android-release` builds a signed AAB from secrets only when run by hand; verifies signature against the Play upload certificate, package and version | CI (run 43035334884) | ✅ |
+| The AAB installs and runs on a real device (bundletool device splits) and Play accepts the upload | Manual, after the upload key becomes valid 2026-11-13 | ⬜ |
 
 ### Streaks & freezes
 | Case | Layer | Status |

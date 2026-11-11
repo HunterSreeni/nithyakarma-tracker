@@ -1,8 +1,26 @@
 # 04 - Migration Ledger
 
-58 migrations in `app/supabase/migrations/`, 58 applied to project
-`fkrifejzhnhknkuyhjhp`. Verified 18 July 2026, ledger extended 20 July 2026, extended
-again 4 August 2026 after the batches below.
+79 migrations in `app/supabase/migrations/`, 79 recorded in project
+`fkrifejzhnhknkuyhjhp` (counts re-checked 11 November 2026). Verified 18 July 2026,
+ledger extended 20 July, 4 August and 11 November 2026. Entries between August and
+November are in the repo but not itemised below.
+
+## 8-9 November 2026 (bug plan + Phase 3 hardening)
+
+All applied through the Supabase MCP `apply_migration`, which records its **own**
+timestamp as the version - so the prod version differs from the repo filename. Each was
+dry-run on prod first (rolled-back transaction) and verified after with the check that
+fits it: effective grants / ACL for the grant changes, a `prosrc` md5 match for the
+function rewrites, a rolled-back behaviour check, and the destructive e2e journey.
+
+| Repo file | Prod version | What it did |
+|---|---|---|
+| `20261108160000_push_subscriptions_single_owner` | `20261109043305` | BEFORE INSERT trigger: one push endpoint belongs to the latest account only (shared-phone duplicate pushes) + one-off dedupe |
+| `20261109090000_archive_user_practices` | `20261109050028` | `user_practices.archived_at`, `set_practice_archived` RPC, `sandhya_eligibility_on_restore` trigger (soft remove) |
+| `20261109120000_lock_reward_columns` | `20261109081947` | Column-level INSERT/UPDATE grants on `profiles`, `family_members`, `user_practices` - reward/streak columns server-only |
+| `20261109140000_block_profile_self_delete` | `20261109104545` | Drops the profile DELETE policy and grant (closed the referral re-farm loop) |
+| `20261109160000_reject_logs_on_archived_practice` | `20261109112830` | `submit_practice_log` refuses new logs on an archived row; body otherwise byte-identical |
+| `20261109180000_referral_once_per_account` | `20261109133539` | `apply_referral` refuses when `referred_by` is already set |
 
 ## 2-4 August 2026
 

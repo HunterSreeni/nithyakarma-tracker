@@ -8,15 +8,19 @@ code across 19 components, 6 hooks and 15 utils.
 `src/App.jsx` wraps everything in `BrowserRouter` → `AuthProvider` → `Gate`.
 `Gate` resolves in this order, and the order matters:
 
-1. **Loading** - shows a spinner, plus a 15-second watchdog that offers a Reload button
-   if `useAuth` ever hangs
+1. **Loading** - shows a spinner, plus a watchdog (now 55 seconds, `STUCK_TIMEOUT_MS`)
+   that offers a Reload button if `useAuth` ever hangs
 2. **Standalone pages** - `/terms`, `/privacy`, `/about`, `/karma` render *before* any
    session check, so they are reachable signed out. Play Store requires a publicly
    reachable privacy policy
 3. **`/reset`** - reachable during a recovery session so password reset is not skipped
    past into the app
 4. **No session** → `AuthPage`
-5. **Session but no profile** → `Onboarding`
+5. **Session but no profile** - decided by `profileStatus` from `useAuth` (2026-11-09,
+   audit finding F1): `absent` → `Onboarding`; `error` → a Retry screen; `unknown` /
+   `loading` → spinner (or the offline notice when offline). A null `profile` alone used
+   to mean both "not fetched yet" and "no profile", so existing users saw Onboarding
+   flash on every fresh sign-in and were stranded on it after a failed fetch
 6. Otherwise → `Layout` wrapping the app routes
 
 | Route | Component | Loading |
@@ -26,7 +30,7 @@ code across 19 components, 6 hooks and 15 utils.
 | `/learning/:slug` | `LearningPage` - the reader for one practice | Lazy |
 | `/history` | `HistoryPage` | Lazy |
 | `/sabha` | `SabhaPage` | Lazy |
-| `/referrals` | `ReferralsPage` | Lazy |
+| `/referrals` | Redirect to `/profile` (the Referrals page was removed 2026-08-23) | |
 | `/profile` | `ProfilePage` | Lazy |
 | `/terms`, `/privacy` | `LegalPages` | Lazy, signed-out reachable |
 | `/about`, `/karma` | `InfoPages` | Lazy, signed-out reachable |
@@ -69,9 +73,24 @@ the 553 KB single-bundle warning (B5).
 
 ### `useAuth` (185 lines) - `hooks/useAuth.jsx`
 
-Context provider for `session`, `profile`, `loading`. Handles email/password, Google
-OAuth, and on native the `appUrlOpen` deep-link callback that completes the OAuth
-session. Exposes `NATIVE_OAUTH_REDIRECT` for the custom URL scheme.
+Context provider for `session`, `profile`, `profileStatus`, `loading`. Handles
+email/password, Google OAuth, and on native the `appUrlOpen` deep-link callback that
+completes the OAuth session. Exposes `NATIVE_OAUTH_REDIRECT` for the custom URL scheme.
+
+Since 2026-11-09:
+- **`profileStatus`**: `unknown -> loading -> present | absent | error`. A cached or
+  loaded profile stays `present` through failed background refreshes.
+- **Sign-out** releases this device's push row and cancels local reminders first
+  (capped at 3s, best-effort), then wipes the localStorage caches **and** the in-memory
+  React Query cache, so a second account on a shared phone sees nothing of the first.
+- **Retry-safe writes**: `createProfile` treats a duplicate on its own profile row as an
+  earlier attempt and finishes the remaining steps; Sandhyavandhanam is ensured, never
+  silently skipped. `addFamilyMember` reports any failure after the child row exists as a
+  partial success (`err.partial`), so the form closes instead of offering a duplicate
+  re-submit.
+- **Leaderboard freshness**: `refresh()` (called after every mark), profile edits and
+  family add/remove invalidate `['leaderboard']`; the Sabha query key includes the
+  viewer's id.
 
 ### `useToday` (69 lines) - the central write path
 

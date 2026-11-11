@@ -39,6 +39,13 @@ submit_practice_log(
 **The single write path into `practice_logs`.** `practice_logs` has no INSERT policy, so
 this SECURITY DEFINER function is the only way a log can be created.
 
+> **2026-11-09:** refuses a new log on a removed (archived) `user_practices` row with
+> "This anushtanam was removed - add it again to log it"
+> (`20261109160000_reject_logs_on_archived_practice.sql`). Its day-completion aggregates
+> still count archived rows' past logs. The authoritative current body is that
+> migration; the step list below predates the yesterday-backfill and slot changes - see
+> AGENTS.md "Streak & freeze" for the current rules.
+
 ### Behaviour, in order
 
 1. **Resolve the date.** `p_local_date` is used if supplied and within ±1 day of
@@ -226,6 +233,9 @@ apply_referral(p_code text) returns jsonb
 
 1. Resolve `p_code` to a referrer; raise `Invalid referral code` if unknown
 2. Raise `Cannot refer yourself` if it is the caller's own code
+2a. **(2026-11-09)** Raise `A referral code has already been applied to this account` if
+   the caller's `profiles.referred_by` is already set
+   (`20261109180000_referral_once_per_account.sql`)
 3. **Rate limit:** count that referrer's referrals in the last 24 hours; raise if >= 5
 4. Insert the `referrals` edge (the `referred_id` UNIQUE index prevents double-claiming)
 5. Grant **both** parties +30 days `ad_free_until` and +1 `freeze_credits`, capped at
@@ -236,6 +246,26 @@ the July 16 analysis, which noted unlimited ad-free farming via throwaway accoun
 
 > Residual: the cap slows farming but does not stop a patient attacker (5/day
 > compounds). Verifying the caller is a genuinely new account would close it properly.
+>
+> **Closed 2026-11-09:** the "delete my profile row, re-onboard, re-apply" loop. Users can
+> no longer delete their own `profiles` row (no DELETE policy or grant), and the
+> `referred_by` guard above refuses a second apply even without the `referrals` row.
+
+---
+
+## set_practice_archived
+
+```sql
+set_practice_archived(p_user_practice_id uuid, p_archived boolean) returns void
+```
+
+Added 2026-11-09 (`20261109090000_archive_user_practices.sql`). Owner-only soft
+remove/restore of a tracked practice: sets or clears `user_practices.archived_at`.
+Raises for Sandhyavandhanam (not removable) and for someone else's row. Restoring
+re-runs the Sandhya/Samidhadhanam eligibility gate via the
+`sandhya_eligibility_on_restore` trigger, so a since-married user cannot restore
+Samidhadhanam. Revoked from `anon`, granted to `authenticated`. It is the only way to
+change `archived_at`: `authenticated` has no UPDATE on `user_practices`.
 
 ---
 
@@ -324,7 +354,9 @@ BEFORE INSERT trigger on `user_practices`. No-ops unless the practice has
 - **Account holder** (`family_member_id IS NULL`): requires `profiles.gender = 'male'`
 - **Child**: requires `gender = 'male'` **and** `upanayanam_done = true`
 
-Enforced in the database, not just the UI - the client cannot bypass it.
+Enforced in the database, not just the UI - the client cannot bypass it. Since
+2026-11-09 the same gate also runs when an archived row is restored
+(`sandhya_eligibility_on_restore`).
 
 ---
 

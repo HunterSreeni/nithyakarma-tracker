@@ -10,6 +10,11 @@ build - not copied from older prose docs.
 **Last verified:** 18 July 2026, against app version `0.15.4`. Extended 20 July 2026
 with the marketing site, live schema/RPC refresh, and the folder-tree/code-map docs.
 
+**Partially refreshed 11 November 2026 (app v1.2.1):** targeted updates for the
+8-11 November work in 01, 02, 03, 04, 05, 06, 07 and 09. Not a full re-verification -
+sections not mentioned there may still describe August behaviour; AGENTS.md is the
+authoritative list of current product rules.
+
 ## Index
 
 | Doc | Covers |

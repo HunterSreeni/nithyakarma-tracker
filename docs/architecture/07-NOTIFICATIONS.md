@@ -134,6 +134,19 @@ inert unless `enabled` is also true). `profiles.reminder_times` holds a per-user
 slot times, but **the edge function currently uses hardcoded windows** rather than
 reading it - wiring that up is part of Intent 2.4.
 
+**One endpoint, one account (2026-11-08/09).** A device FCM token or browser
+subscription belongs only to the latest account that registered it: the
+`push_subscriptions_single_owner` trigger deletes other accounts' rows for the same
+`endpoint` on insert. Before this, a phone shared by two accounts got every push twice,
+because the client's attempt to delete the other account's row was a silent no-op under
+RLS. Sign-out also releases this device's row (`releaseFCMToken` /
+`releaseWebPushEndpoint`) and cancels local reminders, best-effort and capped at 3s. The
+sign-out part reaches phones only with an Android build that includes it (v1.2.x).
+
+**Preference load failures (2026-11-09).** `useNotifications` reports a failed
+preference read as `loadFailed` with Retry instead of showing the toggle as off, ignores
+a stale read for a previous account, and runs one toggle at a time (`toggling`).
+
 ## System 3: tharpanam and auspicious-day ("observance") notifications
 
 Built 23 July 2026. Rides the same `send-reminders` cron as System 1, in a new 06:00

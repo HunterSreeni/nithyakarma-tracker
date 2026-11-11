@@ -59,8 +59,19 @@ The account-level subject. One row per auth user; `id` is the `auth.users` id.
 **Indexes:** `profiles_pkey (id)`, `profiles_referral_code_key (referral_code)` UNIQUE,
 `idx_profiles_referred_by (referred_by)`
 
-**RLS:** four separate policies, all `id = auth.uid()` - `select`, `insert`, `update`,
-`delete`. A user can only ever see their own row through the client.
+**RLS:** `select`, `insert` and `update` policies, all `id = auth.uid()`. A user can
+only ever see their own row through the client. **No delete policy or grant since
+2026-11-09** (`20261109140000_block_profile_self_delete.sql`): deleting just the profile
+row cascaded away the `referrals` row and let a user re-apply a referral for repeat
+rewards. Account deletion goes through `delete_account` (the `auth.users` cascade).
+
+**Column-level grants (2026-11-09, `20261109120000_lock_reward_columns.sql`):**
+`authenticated` may INSERT only `id, display_name, gender, is_married,
+panchangam_tradition` and UPDATE only `display_name, is_married, panchangam_tradition,
+leaderboard_opt_in, community_enabled, timezone`. `punya`, `ad_free_until`,
+`freeze_credits`, streaks, `last_complete_date`, `referred_by` and `referral_code` are
+written only by SECURITY DEFINER RPCs. `gender` is insert-only (changing it would
+bypass `check_sandhya_eligibility`).
 
 > Note: `get_leaderboard` is SECURITY DEFINER and therefore reads other profiles by
 > design, gated on `leaderboard_opt_in`. See [02-RPCS.md](02-RPCS.md).
@@ -89,7 +100,7 @@ credits - structurally a parallel subject to `profiles`.
 
 **Indexes:** `family_members_pkey (id)`, `idx_family_members_parent (parent_id)`
 
-**RLS:** one `ALL` policy, `parent_id = auth.uid()`.
+**RLS:** one `ALL` policy, `parent_id = auth.uid()`. Column grants (2026-11-09): `authenticated` may INSERT only `parent_id, name, gender, upanayanam_done, bala_sabha_opt_in` and UPDATE only `name, bala_sabha_opt_in`; punya, streaks and freezes are RPC-only.
 
 > **0 rows in production.** Bala Sabha is described as a key differentiator but has
 > never been exercised by a real user. Flagged in [09-STATUS-LEDGER.md](09-STATUS-LEDGER.md).
@@ -141,6 +152,7 @@ belongs to the account holder.
 | `best_streak` | integer | `0` |
 | `last_log_date` | date NULL | |
 | `sequence_position` | integer | `0` |
+| `archived_at` | timestamptz NULL | set when the user removes the practice (soft archive, 2026-11-09) |
 | `created_at` | timestamptz | `now()` |
 
 **Indexes:** `user_practices_pkey (id)`, `idx_user_practices_family_member`,
@@ -154,10 +166,18 @@ user_practices_unique UNIQUE (owner_id,
 The `COALESCE` sentinel is the idiom used throughout this schema to make a nullable
 column participate in a unique constraint.
 
-**RLS:** one `ALL` policy, `owner_id = auth.uid()`.
+**RLS:** one `ALL` policy, `owner_id = auth.uid()`. Column grants (2026-11-09):
+`authenticated` may INSERT only `owner_id, family_member_id, practice_id` and has **no
+UPDATE** - archive/restore goes through `set_practice_archived`.
 
-**Trigger:** `check_sandhya_eligibility` (BEFORE INSERT) rejects Sandhyavandhanam for
-non-male profiles, and for children without `upanayanam_done`.
+**Triggers:** `check_sandhya_eligibility` (BEFORE INSERT) rejects Sandhyavandhanam for
+non-male profiles, and for children without `upanayanam_done`;
+`sandhya_eligibility_on_restore` re-runs the same gate when an archived row is restored.
+
+**Soft archive:** removing an anushtanam sets `archived_at`; the row, its logs, punya and
+streak history stay. Re-adding restores the same row. Sandhyavandhanam is not removable.
+`submit_practice_log` refuses new logs on an archived row; day completion still counts
+its past logs.
 
 ---
 
@@ -298,6 +318,12 @@ push service URL and `p256dh`/`auth_key` carry the VAPID keys.
 `push_subscriptions_user_endpoint_key (user_id, endpoint)` UNIQUE
 
 **RLS:** one `ALL` policy, `user_id = auth.uid()`.
+
+**Trigger `push_subscriptions_single_owner` (2026-11-08):** BEFORE INSERT, SECURITY
+DEFINER - deletes any row for the same `endpoint` held by another user, so one device
+token / browser subscription belongs only to the latest account to register it. Fixes
+duplicate pushes on a shared phone (a client-side delete of another user's row was a
+silent no-op under RLS).
 
 ---
 
@@ -470,7 +496,7 @@ bypass grants).
 | Role | Pattern |
 |---|---|
 | `anon` | `REFERENCES, TRIGGER, TRUNCATE` only on every table - effectively no data access |
-| `authenticated` | Full DML on all tables except `app_config`; RLS does the real gating |
+| `authenticated` | Full DML on most tables except `app_config`; RLS does the real gating. **Exceptions (2026-11-09):** column-level INSERT/UPDATE allow-lists on `profiles`, `family_members` and `user_practices` (see those sections), and no DELETE on `profiles` |
 | `service_role` | Read-only on `practices`, `profiles`, `user_practices`, `practice_logs`; full DML on `app_config`, `notification_deliveries`, `notification_preferences`, `push_subscriptions`; INSERT/SELECT/UPDATE on `panchangam_days` |
 
 `service_role` deliberately has **no write access** to `practice_logs` or `profiles` -

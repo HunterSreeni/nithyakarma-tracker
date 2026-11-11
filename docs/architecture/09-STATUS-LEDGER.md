@@ -510,6 +510,51 @@ commits bump minor pre-1.0).
   from before the current "full punya, counts toward the streak" rule; never caught
   because this `@destructive` spec is manual-only, excluded from CI).
 
+## 8-11 November 2026 additions (v1.2.0 / v1.2.1)
+
+All merged to `main`; database changes are live in prod. App-side changes reach phones
+with the next Android build (upload key valid from 2026-11-13 13:29 UTC).
+
+### Bug plan
+- ✅ **Duplicate pushes on a shared phone** (#147): `push_subscriptions_single_owner`
+  trigger + sign-out releases the device row. Phone test with two accounts still pending.
+- ✅ **Remove an anushtanam** (#148): soft archive (`archived_at`, `set_practice_archived`),
+  re-add restores the same row; Sandhyavandhanam not removable; `send-reminders` v18
+  skips archived rows. `web-push` pinned to 3.6.7 after an unpinned 4.0.0 broke the
+  function at boot.
+
+### Phase 3 hardening (#149, #151, #152)
+- ✅ **H1** reward/streak columns made server-only (column-level grants).
+- ✅ **M2** profile self-delete blocked (stopped referral re-farming via cascade);
+  `apply_referral` also refuses once `referred_by` is set.
+- ✅ **M1** Sabha leaderboard cached per account, query cache wiped on sign-out.
+- ✅ **L1** `submit_practice_log` refuses logs on an archived row.
+- ✅ **L2** reminder gating extracted to `_shared/reminderGate.ts` + 15 Deno tests;
+  `send-reminders` v19.
+- ✅ **L3/L4** e2e run guide in TEST-PLAN.md; no test-account password committed any more
+  (journeys mint a session with the service-role key).
+
+### Implicit state machine audit (#153, #154)
+- ✅ **F1 (HIGH)** auth gate: explicit `profileStatus`; Onboarding only when the profile is
+  confirmed absent, Retry on fetch error.
+- ✅ **F2** retry-safe onboarding and add-family-member; Sandhya never silently skipped.
+- ✅ **F4** fetch failures shown as errors with Retry, not empty lists.
+- ✅ **F3/F5/F6** per-card saving state, one notification toggle at a time, explicit
+  reward-modal queue.
+
+### Release engineering (#155, #157, #158)
+- ✅ Manual-only `android-release` workflow builds and verifies a signed AAB from secrets.
+- ✅ Upload key reset requested (old key lost); new key valid 2026-11-13.
+- ✅ e2e CI runs queued (`e2e-live-account` concurrency group) after two overlapping runs
+  removed each other's fixture on the shared account.
+- 🟡 #158 (drop the hardcoded Kali `org.gradle.java.home`) waits on a CI re-run: e2e failed
+  twice installing browser deps because `security.ubuntu.com` did not resolve on the runner.
+
+### Still open
+- 🟡 Play Console: trader status declared (personal account, public contact details).
+- 🟡 iOS / TestFlight (`feat/ios-testflight`) waits for Apple developer enrollment approval.
+- 🟡 Two-account phone test of the push fix after the new Android build.
+
 ## Related
 
 - [04-MIGRATIONS.md](04-MIGRATIONS.md) - drift-check procedure

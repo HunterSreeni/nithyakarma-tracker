@@ -59,17 +59,21 @@ Evaluated in **each user's own timezone**, from `notification_preferences.timezo
 
 ### The smart-suppression logic
 
-This is the part that makes reminders feel considerate rather than nagging
-(`index.ts:106-120`):
+This is the part that makes reminders feel considerate rather than nagging. Since
+2026-11-09 it lives in `_shared/reminderGate.ts` (`shouldSendReminder`), covered by
+`reminderGate.test.ts`; `index.ts` only calls it. (This section previously described an
+older "every practice incomplete / all 3 sandhya slots" rule that was replaced on
+2026-08-06 by `dayComplete`.)
 
-**For nudge slots** - compute `incomplete` across every *scheduled* practice for the
-user. Sandhyavandhanam counts as incomplete until all 3 slots are logged; everything
-else until 1 log exists. If nothing is incomplete, or the user tracks nothing at all,
-**skip entirely**.
+**For nudge slots** - skip if the user has no *active* (non-archived) practice, and skip
+once the day is complete: **any one** scheduled `affects_streak` practice with a counting
+log today (`_shared/dayComplete.ts`, mirroring `cadence.js` and the SQL aggregate). Day
+completion counts every row's logs, archived included. The 20:00 / 08:00 wording may
+switch to the freeze-aware message from `_shared/freezeNudge.ts`.
 
-**For sandhya slots** - skip unless the user is male and actually tracks
-Sandhyavandhanam; then skip if a log already exists for *that specific slot* today. So
-someone who did their morning sandhya early never gets the 09:00 reminder.
+**For sandhya slots** - skip unless the user is male and has an **active**
+Sandhyavandhanam row; then skip if that slot is already logged today. So someone who did
+their morning sandhya early never gets the 09:00 reminder.
 
 ### Idempotency
 
@@ -126,6 +130,11 @@ user's subscriptions. Used to verify a device is correctly registered.
 | `loadConfig()` | Reads VAPID keys and email from `app_config` |
 | `sendFCM()` | FCM HTTP v1 send |
 | `sendWebPush()` | VAPID-signed Web Push send |
+
+`web-push` is pinned to `npm:web-push@3.6.7`. An unpinned import picked up 4.0.0 (ESM, no
+default export) and broke `send-reminders` at boot (503) on the v17 redeploy, 2026-11-09.
+After any redeploy, probe it: an unauthenticated POST must return **401** (booted), not
+**503** (boot error). Current prod: `send-reminders` v19 (2026-11-09, from `main`).
 
 ---
 

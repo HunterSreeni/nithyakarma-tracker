@@ -148,6 +148,29 @@ adb shell am start -n org.nithyakarma.app/.MainActivity
 **Always rebuild and `cap sync` after touching `src/`** - the Android WebView serves the
 copied `dist/`, so a source edit alone changes nothing on device.
 
+### Release builds (Play Store AAB) - manual GitHub workflow (2026-11-11)
+
+Signed AABs are built by `.github/workflows/android-release.yml`, **only** when someone
+runs it by hand (GitHub -> Actions -> "android-release (manual)" -> Run workflow, pick a
+ref; or `gh workflow run android-release.yml --ref main -f ref=main`). Never on push, PR
+or release. It restores the upload key and `google-services.json` from repository
+secrets, runs `bundleRelease`, refuses a bundle without FCM config, verifies the
+signature (against `ANDROID_UPLOAD_CERT_SHA256`), package and version, uploads the
+`.aab` as a 14-day artifact, and wipes the signing material. Release builds through this
+workflow need no Android Studio or local keystore (debug builds and the emulator still
+run locally as above).
+
+- **Upload key:** the original was lost (on an external drive). A new one was generated
+  and Play Console's upload-key reset was requested 2026-11-11; valid from **2026-11-13
+  13:29 UTC**. Fingerprints: SHA-256 `A7:E8:75:...:5C:84`, SHA-1 `27:9A:D5:...:77:51`.
+  The app signing key is held by Google (Play App Signing) and did not change.
+- **Secrets:** `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
+  `ANDROID_KEY_PASSWORD`, `GOOGLE_SERVICES_JSON_B64`, `ANDROID_UPLOAD_CERT_SHA256`, and the
+  `VITE_*` client config. Set with `gh secret set`; values never in the repo.
+- **`gradle.properties`** used to hardcode `org.gradle.java.home` to the old Kali path,
+  which broke the workflow; removed in PR #158. Gradle uses `JAVA_HOME` (JDK 21).
+- First proven run: 43035334884 -> `nithyakarma-1.2.1-233926768.aab`.
+
 ### Driving the emulator on this machine
 
 A display server is available (`DISPLAY=:0`) and an agent can launch an AVD
