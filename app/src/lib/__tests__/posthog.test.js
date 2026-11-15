@@ -36,6 +36,7 @@ describe('allowProps', () => {
       'day_complete', 'freeze_used', 'overall_streak', 'from', 'referred',
       'install_utm_source', 'install_utm_medium', 'install_utm_campaign', 'install_utm_content', 'install_utm_term',
       'existing_user',
+      'webview_major',
     ])
   })
 })

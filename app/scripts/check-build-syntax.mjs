@@ -1,5 +1,5 @@
 // Fails the build check if the shipped JS still contains syntax that old Android
-// System WebViews cannot parse (the app's floor is Chrome 90, see vite.config.js).
+// System WebViews cannot parse (the app's floor is Chrome 80, see vite.config.js).
 //
 // AI-DEV NOTE: Sentry NITHYAKARMA-4 (2026-11-14) was pdf.js's class `static {}`
 // block crashing WebView 90. Vite now lowers it via build.target; this scan proves
@@ -13,6 +13,9 @@ import { fileURLToPath } from 'node:url'
 export const FORBIDDEN = [
   { name: 'class static block (Chrome 94+)', re: /\bstatic\s*\{/g },
   { name: 'private brand check `#x in obj` (Chrome 91+)', re: /#[A-Za-z_$][\w$]*\s+in\s/g },
+  // Found 2026-11-15 on WebView 83 (blank app). Operator only, never followed by `=`
+  // (that would be `??==` style text, not this syntax).
+  { name: 'logical assignment `??=` / `||=` / `&&=` (Chrome 85+)', re: /(\?\?|\|\||&&)=(?!=)/g },
 ]
 
 export function scanSource(text) {
@@ -37,7 +40,7 @@ function main() {
   const dir = process.argv[2] || resolve(dirname(fileURLToPath(import.meta.url)), '../dist/assets')
   const problems = scanDir(dir)
   for (const p of problems) console.log(`::error::${p.file}: ${p.count} x ${p.name}`)
-  if (!problems.length) console.log(`Build syntax OK for Chrome 90 WebViews (${dir})`)
+  if (!problems.length) console.log(`Build syntax OK for Chrome 80 WebViews (${dir})`)
   process.exit(problems.length ? 1 : 0)
 }
 

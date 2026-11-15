@@ -13,7 +13,13 @@ describe('scanSource', () => {
   it('flags private brand checks', () => {
     expect(scanSource('class A{#p;static is(o){return #p in o}}')).toEqual([{ name: 'private brand check `#x in obj` (Chrome 91+)', count: 1 }])
   })
-  it('allows syntax Chrome 90 supports', () => {
+  it('flags logical assignment operators (Chrome 85+)', () => {
+    expect(scanSource('a??=1;b||=2;c&&=3')).toEqual([{ name: 'logical assignment `??=` / `||=` / `&&=` (Chrome 85+)', count: 3 }])
+  })
+  it('does not flag comparisons that merely contain the characters', () => {
+    expect(scanSource('if(a||b==c){}if(x&&y===z){}')).toEqual([])
+  })
+  it('allows syntax Chrome 80 supports', () => {
     expect(scanSource('class A{static x=1;#y=2;static m(){return this?.x??0}}')).toEqual([])
     expect(scanSource('const staticValue={};const s=staticValue')).toEqual([])
   })

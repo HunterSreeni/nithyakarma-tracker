@@ -92,7 +92,7 @@ jobs:
           } > .env
 
       - run: npm run build
-      # Old Android WebViews (floor: Chrome 90) must be able to parse every chunk.
+      # Old Android WebViews (floor: Chrome 80) must be able to parse every chunk.
       - run: node scripts/check-build-syntax.mjs
       - run: npx cap sync android
       # Play builds must never carry the local-debug logging (it logs tokens).

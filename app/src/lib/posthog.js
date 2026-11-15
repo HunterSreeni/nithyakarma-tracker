@@ -22,6 +22,8 @@ export const ALLOWED_PROPS = [
   // device already had a signed-in account (an app update, not a new install).
   'install_utm_source', 'install_utm_medium', 'install_utm_campaign', 'install_utm_content', 'install_utm_term',
   'existing_user',
+  // pdf_reader_unsupported: only the WebView's major version, to size old-WebView support.
+  'webview_major',
 ]
 
 // 'web' | 'android' | 'ios' on every event, so dashboards split cleanly (the
