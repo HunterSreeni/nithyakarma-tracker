@@ -57,6 +57,20 @@ blocks the app). Instead:
 Verified 2026-11-15: an in-place debug update 235932037 -> 235932040 kept the
 signed-in session (screen, server session and logs agree).
 
+## Old-WebView testing (emulator) and Turnstile
+
+`D:\AndroidSDK` has an Android 11 image whose stock WebView is Chrome 83 (AVD
+`nk_old_webview_api30`). There Cloudflare Turnstile crashes (`300031`), so the sign-in
+button stays at "Verifying..." (open question: does this also hit real old-WebView
+phones?). Do NOT remove the Turnstile site key for local builds: Supabase verifies the
+captcha token server-side, so a key-less build cannot sign in, and switching captcha
+off in Supabase would switch it off for production too. For local testing, bypass it
+by copying a session instead: sign in on a phone where Turnstile works (debug build),
+read the `sb-<ref>-auth-token` localStorage entry over WebView DevTools
+(`adb forward ... localabstract:webview_devtools_remote_<pid>`), write it into the
+emulator app's localStorage the same way, reload. Test account only; sign the emulator
+out afterwards with a LOCAL sign-out.
+
 ## Gotchas found on the Redmi Go (Android 8.1 Go, WebView = Chrome 138)
 
 - WebView content is visible to UiAutomator as accessibility nodes, but CSS
