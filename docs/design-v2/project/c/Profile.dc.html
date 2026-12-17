@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Focused tiles - Profile and family</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
+<style>
+body{margin:0}
+button{font-family:'DM Sans',sans-serif;cursor:pointer}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#8A7E6E;text-decoration:none;padding:8px 0;min-height:48px;box-sizing:border-box}
+.g{background:#fff;border-radius:20px;overflow:hidden}
+.i{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:56px;border-bottom:1px solid #F3EEE6;font-size:16px}
+.i:last-child{border-bottom:0}
+.i .v{margin-left:auto;font-size:14px;color:#6B6156}
+.sw{width:50px;height:30px;border-radius:15px;position:relative;flex:none;margin-left:auto}
+.sw i{position:absolute;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:#F3EEE6;font-family:'DM Sans',sans-serif;color:#1C1712;display:flex;flex-direction:column;overflow:hidden">
+  <div style="flex:1;overflow-y:auto;padding:22px 16px 16px;display:flex;flex-direction:column;gap:14px">
+    <h1 style="margin:0 4px;font:700 30px/1.1 Sora,sans-serif;letter-spacing:-.02em">Me</h1>
+
+    <div style="background:#fff;border-radius:24px;padding:16px;display:flex;align-items:center;gap:14px">
+      <span style="width:56px;height:56px;border-radius:18px;background:#FF9933;display:flex;align-items:center;justify-content:center;font:700 22px Sora,sans-serif">R</span>
+      <div style="flex:1"><div style="font:600 18px Sora,sans-serif">Ravi Shankar</div><div style="font-size:13px;color:#6B6156">Sadhaka - 312 punya - Chennai</div></div>
+      <button style="min-height:40px;padding:0 14px;border-radius:12px;border:1.5px solid #ECE5DA;background:#fff;font-weight:600;font-size:14px;color:#C2410C">Edit</button>
+    </div>
+
+    <div>
+      <h2 style="margin:6px 4px 10px;font:600 15px Sora,sans-serif;color:#4A4137">Family</h2>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+        <button aria-pressed="true" style="border:2px solid #1C1712;background:#fff;border-radius:20px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:8px">
+          <span style="width:44px;height:44px;border-radius:14px;background:#FFE8CF;color:#9A3412;font:700 16px Sora,sans-serif;display:flex;align-items:center;justify-content:center">R</span>
+          <span style="font-weight:700;font-size:14px">Ravi</span><span style="font-size:12px;color:#117A38;font-weight:600">Done today</span>
+        </button>
+        <button aria-pressed="false" style="border:0;background:#fff;border-radius:20px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:8px">
+          <span style="width:44px;height:44px;border-radius:14px;background:#ECEDF8;color:#3B3F8F;font:700 16px Sora,sans-serif;display:flex;align-items:center;justify-content:center">A</span>
+          <span style="font-weight:700;font-size:14px">Arjun, 11</span><span style="font-size:12px;color:#9A3412;font-weight:600">1 left today</span>
+        </button>
+        <button style="border:2px dashed #DCD2C3;background:transparent;border-radius:20px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#6B6156">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6156" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span style="font-weight:600;font-size:14px">Add member</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="g">
+      <div class="i"><span>Reminders</span><span class="v">Dawn, noon, dusk</span></div>
+      <div class="i" style="flex-wrap:wrap;padding:12px 16px;gap:10px">
+        <span>Text size</span>
+        <div role="radiogroup" aria-label="Text size" style="margin-left:auto;display:flex;background:#F3EEE6;border-radius:12px;padding:3px">
+          <button role="radio" aria-checked="false" style="min-height:38px;padding:0 12px;border:0;border-radius:10px;background:transparent;font-size:14px;color:#4A4137">Standard</button>
+          <button role="radio" aria-checked="true" style="min-height:38px;padding:0 12px;border:0;border-radius:10px;background:#fff;font-size:17px;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)">Large</button>
+        </div>
+      </div>
+      <div class="i"><span>Join the Sabha leaderboard</span><span class="sw" role="switch" aria-checked="false" aria-label="Join the Sabha leaderboard" style="background:#DCD2C3"><i style="left:3px"></i></span></div>
+      <div class="i"><span>Dark mode at night</span><span class="sw" role="switch" aria-checked="true" aria-label="Dark mode at night" style="background:#117A38"><i style="left:23px"></i></span></div>
+      <div class="i"><span>Panchangam region</span><span class="v">Tamil Nadu</span></div>
+    </div>
+
+    <div style="border-radius:20px;padding:16px;background:#1C1712;color:#F4EEE6;display:flex;align-items:center;gap:14px">
+      <div style="flex:1"><div style="font-weight:700;font-size:16px">Invite family and friends</div><div style="font-size:13px;color:#BBAE9C;margin-top:2px">You both get 30 ad-free days and a freeze</div></div>
+      <button style="min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#FFA94D;color:#1C1712;font-weight:700;font-size:14px">Share code</button>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Primary" style="display:flex;background:#FAF7F2;border-top:1px solid #ECE5DA;padding:4px 6px 18px">
+    <a href="Today.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A7E6E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Today</a>
+    <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A7E6E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Panchangam</a>
+    <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A7E6E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>Learn</a>
+    <a href="History.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A7E6E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</a>
+    <a href="#" aria-current="page" style="color:#1C1712"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1C1712" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Me</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

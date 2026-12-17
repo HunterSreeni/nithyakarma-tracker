@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Path - Today</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&amp;display=swap">
+<style>
+body{margin:0}
+button{font-family:'DM Sans',sans-serif;cursor:pointer}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#6B6156;text-decoration:none;padding:8px 0;min-height:48px;box-sizing:border-box}
+.stat{display:flex;align-items:center;gap:6px;font-weight:800;font-size:16px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:#fff;font-family:'DM Sans',sans-serif;color:#1C1712;display:flex;flex-direction:column;overflow:hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:2px solid #F3EEE6">
+    <button aria-label="Logging for Ravi, switch member" style="width:40px;height:40px;border-radius:12px;border:2px solid #ECE5DA;background:#FFF6EC;font:800 15px Sora,sans-serif;color:#9A3412">R</button>
+    <div class="stat" style="color:#C2410C"><svg width="22" height="22" viewBox="0 0 24 24" fill="#FF9933" stroke="#C2410C" stroke-width="1.6" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg>{{streak}}</div>
+    <div class="stat" style="color:#1D4E89"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D4E89" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4.9 6.5l14.2 11M19.1 6.5 4.9 17.5"/></svg>2</div>
+    <div class="stat" style="color:#7A5B0C"><svg width="20" height="20" viewBox="0 0 24 24" fill="#F5D778" stroke="#946F10" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>{{punya}}</div>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:18px 20px">
+    <div style="border-radius:18px;padding:16px 18px;background:#FF9933;color:#1C1712;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 0 #D9660A">
+      <div>
+        <div style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6B230B">Sat 5 Dec - Dwadashi</div>
+        <div style="font:800 20px/1.2 Sora,sans-serif;margin-top:4px">{{headline}}</div>
+      </div>
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#6B230B" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M17 18a5 5 0 0 0-10 0M12 2v7M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1"/></svg>
+    </div>
+
+    <div style="position:relative;display:flex;flex-direction:column;gap:22px;padding:28px 0 12px">
+      <sc-for list="{{nodes}}" as="n" hint-placeholder-count="5">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;transform:translateX({{n.shift}}px)">
+          <button onClick="{{n.tap}}" aria-label="{{n.aria}}" style="width:76px;height:70px;border-radius:50%;border:0;background:{{n.bg}};box-shadow:0 7px 0 {{n.shadow}};display:flex;align-items:center;justify-content:center;outline:{{n.ring}};outline-offset:6px">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="{{n.ink}}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"/></svg>
+          </button>
+          <div style="font-weight:800;font-size:14px;color:{{n.label}};margin-top:6px">{{n.name}}</div>
+          <div style="font-size:12px;color:#6B6156">{{n.meta}}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="padding:12px 20px 14px;border-top:2px solid #F3EEE6">
+    <button onClick="{{markNext}}" style="width:100%;min-height:56px;border:0;border-radius:16px;background:{{ctaBg}};color:{{ctaInk}};font-weight:800;font-size:17px;letter-spacing:.02em;box-shadow:0 5px 0 {{ctaShadow}}">{{cta}}</button>
+  </div>
+
+  <nav class="nav" aria-label="Primary" style="display:flex;background:#fff;border-top:2px solid #F3EEE6;padding:4px 6px 16px">
+    <a href="#" aria-current="page" style="color:#C2410C"><svg width="26" height="26" viewBox="0 0 24 24" fill="#FFE8CF" stroke="#C2410C" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Today</a>
+    <a href="#"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6B6156" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Panchangam</a>
+    <a href="#"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6B6156" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>Learn</a>
+    <a href="Sabha.dc.html"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6B6156" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Sabha</a>
+    <a href="Streak.dc.html"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6B6156" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Me</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p){ super(p); this.state = { done: 1 }; }
+renderVals() {
+  const done = this.state.done;
+  const check = 'M5 12l5 5L20 7';
+  const defs = [
+    { name: 'Pratah Sandhya', meta: 'Dawn', icon: 'M17 18a5 5 0 0 0-10 0M12 2v7M23 22H1', shift: 0, pts: 10 },
+    { name: 'Madhyahna Sandhya', meta: 'Noon - open now', icon: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2', shift: 64, pts: 10 },
+    { name: 'Gayatri japam', meta: '108 times', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2', shift: 18, pts: 10 },
+    { name: 'Brahmayagnam', meta: 'Daily', icon: 'M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z', shift: -56, pts: 5 },
+    { name: 'Sayam Sandhya', meta: 'Dusk - from 5:41 PM', icon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', shift: -10, pts: 10 },
+  ];
+  const nodes = defs.map((d, i) => {
+    const isDone = i < done, isNext = i === done;
+    return { ...d, icon: isDone ? check : d.icon,
+      bg: isDone ? '#117A38' : isNext ? '#FF9933' : '#F3EEE6',
+      shadow: isDone ? '#0B5527' : isNext ? '#C2410C' : '#DCD2C3',
+      ink: isDone || isNext ? '#fff' : '#8A7E6E',
+      label: isNext ? '#C2410C' : '#1C1712',
+      ring: isNext ? '3px solid #FFD09E' : 'none',
+      aria: d.name + (isDone ? ', done' : isNext ? ', mark done' : ''),
+      tap: () => this.setState({ done: isDone ? i : i + 1 }) };
+  });
+  const finished = done >= defs.length;
+  const pts = defs.slice(0, done).reduce((a, d) => a + d.pts, 0);
+  return { nodes, streak: done > 0 ? 21 : 20, punya: (302 + pts).toLocaleString('en-IN'),
+    headline: done > 0 ? 'Today is secured. Keep going.' : 'One practice secures today',
+    cta: finished ? 'All done for today' : 'Mark ' + defs[done].name,
+    ctaBg: finished ? '#E6F4EA' : '#C2410C', ctaInk: finished ? '#117A38' : '#fff', ctaShadow: finished ? '#BFE3CB' : '#9A3412',
+    markNext: () => !finished && this.setState({ done: done + 1 }) };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-05T08:35:00Z"},"title":"Nithyakarma v2 design directions","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1280,"h":1040,"title":"Polished palette and type"},
+"a/Today.dc.html":{"x":0,"y":1400,"w":390,"h":844,"title":"A Path - Today","is_interactive":true},
+"a/Streak.dc.html":{"x":470,"y":1400,"w":390,"h":844,"title":"A Path - Streak and tier"},
+"a/Sabha.dc.html":{"x":940,"y":1400,"w":390,"h":844,"title":"A Path - Sabha"},
+"b/Today.dc.html":{"x":0,"y":2644,"w":390,"h":844,"title":"B Calm ritual - Today","is_interactive":true},
+"b/Sandhya.dc.html":{"x":470,"y":2644,"w":390,"h":844,"title":"B Calm ritual - Sandhya sheet"},
+"b/Learning.dc.html":{"x":940,"y":2644,"w":390,"h":844,"title":"B Calm ritual - Learning"},
+"c/Today.dc.html":{"x":0,"y":3888,"w":390,"h":844,"title":"C Focused tiles - Today","is_interactive":true},
+"c/History.dc.html":{"x":470,"y":3888,"w":390,"h":844,"title":"C Focused tiles - History"},
+"c/Profile.dc.html":{"x":940,"y":3888,"w":390,"h":844,"title":"C Focused tiles - Profile and family"},
+"web/Today.dc.html":{"x":0,"y":5132,"w":1440,"h":960,"title":"Web - Today dashboard","expand":"fill"}
+},
+"order":["Main.dc.html","a/Today.dc.html","a/Streak.dc.html","a/Sabha.dc.html","b/Today.dc.html","b/Sandhya.dc.html","b/Learning.dc.html","c/Today.dc.html","c/History.dc.html","c/Profile.dc.html","web/Today.dc.html"],
+"notes":{
+"tA":{"x":0,"y":1150,"text":"Direction A - Path (Duolingo-inspired, highest energy, highest tone risk)","kind":"title1","maxW":1330},
+"tB":{"x":0,"y":2394,"text":"Direction B - Calm ritual (recommended, Headspace / Finch-inspired)","kind":"title1","maxW":1330},
+"tC":{"x":0,"y":3638,"text":"Direction C - Focused tiles (Streaks-app-inspired)","kind":"title1","maxW":1330},
+"tW":{"x":0,"y":4882,"text":"Web - responsive Today dashboard","kind":"title1","maxW":1440}
+},
+"designSystems":[]}
