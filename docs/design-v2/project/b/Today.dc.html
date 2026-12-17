@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calm ritual - Today</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
+<style>
+body{margin:0}
+button{font-family:'DM Sans',sans-serif;cursor:pointer}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#6B6156;text-decoration:none;padding:8px 0;min-height:48px;box-sizing:border-box}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:#FAF7F2;font-family:'DM Sans',sans-serif;color:#1C1712;display:flex;flex-direction:column;overflow:hidden">
+  <div style="flex:1;overflow-y:auto;padding:20px 20px 16px;display:flex;flex-direction:column;gap:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:13px;color:#6B6156">Sat 5 Dec - Karthigai 19 - Dwadashi</div>
+        <h1 style="margin:2px 0 0;font:600 24px/1.2 Sora,sans-serif;letter-spacing:-.01em">Namaskaram, Ravi</h1>
+      </div>
+      <button aria-label="Switch family member, logging for Ravi" style="display:flex;align-items:center;gap:6px;border:1.5px solid #ECE5DA;background:#fff;border-radius:999px;padding:4px 10px 4px 4px;min-height:44px">
+        <span style="width:34px;height:34px;border-radius:50%;background:#FFE8CF;color:#9A3412;font:700 14px Sora,sans-serif;display:flex;align-items:center;justify-content:center">R</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B6156" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
+
+    <div style="background:#fff;border-radius:22px;padding:18px;display:flex;gap:16px;align-items:center;box-shadow:0 1px 2px rgba(28,23,18,.05),0 8px 24px rgba(28,23,18,.05)">
+      <div style="position:relative;width:88px;height:88px;flex:none">
+        <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="38" fill="none" stroke="#F3EEE6" stroke-width="9"/><circle cx="44" cy="44" r="38" fill="none" stroke="{{ringColor}}" stroke-width="9" stroke-linecap="round" stroke-dasharray="{{dash}}" transform="rotate(-90 44 44)"/></svg>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font:700 22px Sora,sans-serif">{{doneCount}}/{{total}}</b><span style="font-size:11px;color:#6B6156">today</span></div>
+      </div>
+      <div style="flex:1;min-width:0">
+        <sc-if value="{{secured}}" hint-placeholder-val="{{ true }}">
+          <div style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#117A38;background:#E6F4EA;border-radius:999px;padding:4px 10px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#117A38" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Today is secured</div>
+        </sc-if>
+        <sc-if value="{{notSecured}}" hint-placeholder-val="{{ false }}">
+          <div style="display:inline-flex;font-size:12px;font-weight:700;color:#9A3412;background:#FFE8CF;border-radius:999px;padding:4px 10px">One practice secures today</div>
+        </sc-if>
+        <div style="font:700 28px/1.1 Sora,sans-serif;margin-top:8px">{{streak}} days</div>
+        <div style="font-size:13px;color:#6B6156;margin-top:2px">Streak - 2 freezes saved - Sadhaka</div>
+      </div>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px">
+        <h2 style="margin:0;font:600 17px Sora,sans-serif">Sandhyavandhanam</h2>
+        <span style="font-size:12px;color:#6B6156">Any one slot counts</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <sc-for list="{{slots}}" as="s" hint-placeholder-count="3">
+          <div style="display:flex;align-items:center;gap:14px;padding:12px 12px 12px 14px;border-radius:18px;background:{{s.bg}}">
+            <div style="width:40px;height:40px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{s.ink}}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="{{s.icon}}"/></svg>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:700;font-size:16px;color:{{s.title}}">{{s.name}}</div>
+              <div style="font-size:13px;color:#4A4137">{{s.meta}}</div>
+            </div>
+            <button onClick="{{s.toggle}}" aria-pressed="{{s.done}}" style="min-width:92px;min-height:44px;border-radius:14px;font-weight:700;font-size:14px;border:{{s.btnBorder}};background:{{s.btnBg}};color:{{s.btnInk}};box-shadow:{{s.btnShadow}}">{{s.label}}</button>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div>
+      <h2 style="margin:0 0 10px;font:600 17px Sora,sans-serif">Other anushtanams</h2>
+      <div style="background:#fff;border-radius:18px;overflow:hidden;border:1px solid #ECE5DA">
+        <sc-for list="{{others}}" as="o" hint-placeholder-count="2">
+          <button onClick="{{o.toggle}}" aria-pressed="{{o.done}}" style="width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;background:#fff;border:0;border-bottom:1px solid #F3EEE6;text-align:left;min-height:60px">
+            <span style="width:28px;height:28px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;border:{{o.ring}};background:{{o.fill}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span>
+            <span style="flex:1"><span style="display:block;font-weight:600;font-size:16px;color:#1C1712">{{o.name}}</span><span style="display:block;font-size:13px;color:#6B6156">{{o.meta}}</span></span>
+            <span style="font-size:13px;font-weight:600;color:#7A5B0C">+{{o.punya}}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;background:#ECEDF8">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B3F8F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+      <div style="flex:1;font-size:14px;color:#2D3070"><b>Pradosham in 2 days</b> - Mon 7 Dec</div>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Primary" style="display:flex;background:#fff;border-top:1px solid #ECE5DA;padding:4px 6px 18px">
+    <a href="#" aria-current="page" style="color:#C2410C"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Today</a>
+    <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6156" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Panchangam</a>
+    <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6156" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>Learn</a>
+    <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6156" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</a>
+    <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6156" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Me</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p){ super(p); this.state = { done: { pratah: true, madhyahna: false, sayam: false, gayatri: false, brahma: false } }; }
+renderVals() {
+  const d = this.state.done;
+  const flip = (k) => () => this.setState({ done: { ...d, [k]: !d[k] } });
+  const sun = 'M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z';
+  const rise = 'M17 18a5 5 0 0 0-10 0M12 2v7M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M8 6l4-4 4 4';
+  const moon = 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z';
+  const defs = [
+    { k: 'pratah', name: 'Pratah', meta: 'Dawn - 5:58 to 6:45 AM', bg: '#FFF1E3', ink: '#C2410C', title: '#9A3412', icon: rise },
+    { k: 'madhyahna', name: 'Madhyahna', meta: 'Noon - now until 1:10 PM', bg: '#FBF3DC', ink: '#946F10', title: '#6E520A', icon: sun },
+    { k: 'sayam', name: 'Sayam', meta: 'Dusk - from 5:41 PM', bg: '#ECEDF8', ink: '#3B3F8F', title: '#2D3070', icon: moon },
+  ];
+  const slots = defs.map((s) => { const done = d[s.k]; return { ...s, done, toggle: flip(s.k),
+    label: done ? 'Done' : 'Mark', btnBg: done ? '#fff' : '#C2410C', btnInk: done ? '#117A38' : '#fff',
+    btnBorder: done ? '1.5px solid #BFE3CB' : '0', btnShadow: done ? 'none' : '0 3px 0 #9A3412' }; });
+  const others = [
+    { k: 'gayatri', name: 'Gayatri japam', meta: '108 times', punya: 10 },
+    { k: 'brahma', name: 'Brahmayagnam', meta: 'Daily', punya: 5 },
+  ].map((o) => ({ ...o, done: d[o.k], toggle: flip(o.k), ring: d[o.k] ? '0' : '2px solid #DCD2C3', fill: d[o.k] ? '#117A38' : '#fff' }));
+  const keys = Object.keys(d); const doneCount = keys.filter((k) => d[k]).length; const total = keys.length;
+  const secured = doneCount > 0; const c = 2 * Math.PI * 38; const len = c * doneCount / total;
+  return { slots, others, doneCount, total, secured, notSecured: !secured,
+    streak: secured ? 21 : 20, dash: len + ' ' + c, ringColor: secured ? '#FF9933' : '#DCD2C3' };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Path - Streak and tier</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&amp;display=swap">
+<style>
+body{margin:0}
+button{font-family:'DM Sans',sans-serif;cursor:pointer}
+.d{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#6B6156}
+.d span{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:#fff;font-family:'DM Sans',sans-serif;color:#1C1712;display:flex;flex-direction:column;overflow:hidden">
+  <div style="display:flex;align-items:center;gap:8px;padding:10px 12px">
+    <a href="Today.dc.html" aria-label="Back" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4A4137" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></a>
+    <h1 style="margin:0;font:800 18px Sora,sans-serif">Your streak</h1>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:4px 20px 20px;display:flex;flex-direction:column;gap:18px">
+    <div style="text-align:center;padding:12px 0 4px">
+      <svg width="96" height="104" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 1c1.2 4.6 7 7 7 14a7 7 0 0 1-14 0c0-3.5 2.4-5.8 3.5-7 0 2.4 1.2 3.5 2.3 3.5C10.8 6.8 9.6 4.5 12 1z" fill="#FF9933" stroke="#C2410C" stroke-width="1.2"/><path d="M12 13c.6 2 3 3 3 6a3 3 0 0 1-6 0c0-1.5 1-2.5 1.5-3 0 1 .5 1.5 1 1.5 0-2-.5-3 .5-4.5z" fill="#FFE8CF"/></svg>
+      <div style="font:800 56px/1 Sora,sans-serif;color:#C2410C;margin-top:6px">21</div>
+      <div style="font-weight:800;font-size:18px;margin-top:4px">day streak</div>
+      <div style="font-size:14px;color:#6B6156;margin-top:4px">Longest: 34 days - Aadi 2026</div>
+    </div>
+
+    <div style="border:2px solid #F3EEE6;border-radius:18px;padding:14px 12px;display:flex;justify-content:space-between">
+      <div class="d">M<span style="background:#117A38"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span></div>
+      <div class="d">T<span style="background:#117A38"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span></div>
+      <div class="d">W<span style="background:#E8F1FB;border:2px solid #1D4E89;box-sizing:border-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1D4E89" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4.9 6.5l14.2 11M19.1 6.5 4.9 17.5"/></svg></span></div>
+      <div class="d">T<span style="background:#117A38"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span></div>
+      <div class="d">F<span style="background:#117A38"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span></div>
+      <div class="d" style="color:#C2410C">S<span style="background:#FF9933;box-shadow:0 0 0 3px #FFD09E"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span></div>
+      <div class="d">S<span style="background:#F3EEE6"></span></div>
+    </div>
+
+    <div style="display:flex;gap:12px;padding:14px;border-radius:16px;background:#E8F1FB">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1D4E89" stroke-width="2.2" stroke-linecap="round" style="flex:none" aria-hidden="true"><path d="M12 2v20M4.9 6.5l14.2 11M19.1 6.5 4.9 17.5"/></svg>
+      <div style="font-size:14px;line-height:1.45;color:#173F6E"><b>Wednesday was covered by a freeze.</b> Freezes protect your streak when one day is missed. You have 2 left; reaching Yogi tops you up to 3.</div>
+    </div>
+
+    <div style="border:2px solid #F3EEE6;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6B6156">Tier</div><div style="font:800 20px Sora,sans-serif;color:#9A3412">Sadhaka</div></div>
+        <div style="text-align:right"><div style="font-weight:800;font-size:18px;color:#7A5B0C">312 punya</div><div style="font-size:13px;color:#6B6156">88 to Yogi</div></div>
+      </div>
+      <div style="height:16px;border-radius:8px;background:#F3EEE6;overflow:hidden"><div style="width:71%;height:16px;border-radius:8px;background:#F5B544;box-shadow:inset 0 -4px 0 rgba(148,111,16,.35)"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#6B6156"><span>Shishya</span><span style="color:#9A3412">Sadhaka</span><span>Yogi</span><span>Rishi</span><span>Brahmarishi</span></div>
+    </div>
+
+    <button style="min-height:54px;border:2px solid #ECE5DA;border-radius:16px;background:#fff;color:#C2410C;font-weight:800;font-size:16px;box-shadow:0 4px 0 #ECE5DA;display:flex;align-items:center;justify-content:center;gap:10px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 12v8h16v-8M12 3v13M7 8l5-5 5 5"/></svg>Share to WhatsApp status
+    </button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

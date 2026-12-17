@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calm ritual - Learning</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
+<style>
+body{margin:0}
+button{font-family:'DM Sans',sans-serif;cursor:pointer}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#6B6156;text-decoration:none;padding:8px 0;min-height:48px;box-sizing:border-box}
+.row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #F3EEE6}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #ECE5DA;background:#fff;font-size:14px;font-weight:600;color:#4A4137;white-space:nowrap}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:#FAF7F2;font-family:'DM Sans',sans-serif;color:#1C1712;display:flex;flex-direction:column;overflow:hidden">
+  <div style="flex:1;overflow-y:auto;padding:20px 20px 16px;display:flex;flex-direction:column;gap:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h1 style="margin:0;font:600 24px Sora,sans-serif">Learn</h1>
+      <button aria-label="Reading language: Tamil" style="min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid #ECE5DA;background:#fff;font-weight:600;font-size:14px;color:#4A4137">Tamil</button>
+    </div>
+    <label style="display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #ECE5DA;border-radius:14px;padding:0 14px;min-height:50px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B6156" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input placeholder="Search stotrams, kandams" aria-label="Search" style="border:0;outline:0;background:transparent;font-size:16px;flex:1;font-family:'DM Sans',sans-serif">
+    </label>
+
+    <div style="border-radius:22px;padding:18px;background:#2E2820;color:#F4EEE6;display:flex;flex-direction:column;gap:12px">
+      <div style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#FFB366">Continue reading</div>
+      <div style="font:600 20px/1.25 Sora,sans-serif">Ramayanam - Sundara Kandam</div>
+      <div style="font-size:14px;color:#BBAE9C">Sargam 12 of 68 - Karkidakam masam reading</div>
+      <div style="height:6px;border-radius:3px;background:#4A4137"><div style="width:18%;height:6px;border-radius:3px;background:#FF9933"></div></div>
+      <button style="align-self:flex-start;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#FFA94D;color:#1C1712;font-weight:700;font-size:15px">Resume</button>
+    </div>
+
+    <div style="display:flex;gap:8px;overflow-x:auto">
+      <button class="chip" style="background:#1C1712;color:#fff;border-color:#1C1712">All</button>
+      <button class="chip">Sahasranamams</button>
+      <button class="chip">Devi</button>
+      <button class="chip">Itihasa</button>
+      <button class="chip">Daily</button>
+    </div>
+
+    <div style="background:#fff;border-radius:20px;padding:4px 16px;border:1px solid #ECE5DA">
+      <div class="row">
+        <div style="width:44px;height:44px;border-radius:12px;background:#FFF1E3;color:#C2410C;display:flex;align-items:center;justify-content:center;font:700 16px Sora,sans-serif">VS</div>
+        <div style="flex:1"><div style="font-weight:600;font-size:16px">Vishnu Sahasranamam</div><div style="font-size:13px;color:#6B6156">Sanskrit, Tamil, Malayalam - 18 min</div></div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5A895" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="row">
+        <div style="width:44px;height:44px;border-radius:12px;background:#FDECEC;color:#B91C1C;display:flex;align-items:center;justify-content:center;font:700 16px Sora,sans-serif">LS</div>
+        <div style="flex:1"><div style="font-weight:600;font-size:16px">Lalitha Sahasranamam</div><div style="font-size:13px;color:#6B6156">Sanskrit, Tamil - 22 min</div></div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5A895" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="row">
+        <div style="width:44px;height:44px;border-radius:12px;background:#ECEDF8;color:#3B3F8F;display:flex;align-items:center;justify-content:center;font:700 16px Sora,sans-serif">SL</div>
+        <div style="flex:1"><div style="font-weight:600;font-size:16px">Soundarya Lahari</div><div style="font-size:13px;color:#6B6156">Sanskrit - 100 slokas</div></div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5A895" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="row" style="border-bottom:0">
+        <div style="width:44px;height:44px;border-radius:12px;background:#FBF3DC;color:#7A5B0C;display:flex;align-items:center;justify-content:center;font:700 16px Sora,sans-serif">DM</div>
+        <div style="flex:1"><div style="font-weight:600;font-size:16px">Devi Mahatmyam</div><div style="font-size:13px;color:#6B6156">13 chapters - Navaratri</div></div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5A895" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Primary" style="display:flex;background:#fff;border-top:1px solid #ECE5DA;padding:4px 6px 18px">
+    <a href="Today.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6156" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Today</a>
+    <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6156" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Panchangam</a>
+    <a href="#" aria-current="page" style="color:#C2410C"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>Learn</a>
+    <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6156" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</a>
+    <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6156" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Me</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
