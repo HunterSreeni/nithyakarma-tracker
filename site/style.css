@@ -269,15 +269,61 @@ h2 {
 .home .stories { margin-bottom: 0; }
 .stories .foot-social { justify-content: center; }
 .stories a.social { min-height: 48px; font-size: 1rem; background: var(--neutral-0); }
+/* Karma & Tiers page */
+.points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.points .card { margin: 0; padding: 1.25rem 1.5rem; }
+.points b { display: block; font: 700 2.5rem/1.2 'Sora', sans-serif; color: var(--action); }
+.ladder { list-style: none; margin: 1.25rem 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.6rem; align-items: end; }
+.ladder li { margin: 0; padding: 0.9rem 1rem; min-height: calc(6.5rem + var(--n) * 2.2rem); border-radius: var(--radius-control) var(--radius-control) 0 0; background: var(--saffron-100); }
+.ladder li:nth-child(3) { background: var(--saffron-300); }
+.ladder li:nth-child(4) { background: var(--saffron-700); color: #fff; }
+.ladder li:nth-child(5) { background: var(--saffron-800); color: #fff; }
+.ladder b { display: block; font: 600 1.1rem/1.4 'Sora', sans-serif; }
+.ladder span, .ladder small { display: block; font-size: 0.95rem; line-height: 1.5; }
+.example { padding: 0.9rem 1.2rem; border-left: 4px solid var(--saffron-500); background: var(--saffron-50); }
+.week { list-style: none; margin: 1.25rem 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.4rem; max-width: 34rem; text-align: center; }
+.week li { margin: 0; font-size: 0.875rem; font-weight: 600; }
+.week i { display: grid; place-items: center; width: 100%; max-width: 3.25rem; aspect-ratio: 1; margin: 0.3rem auto; border-radius: 50%; background: #117A38; color: #fff; }
+.week .frozen i { background: #1D4E89; }
+.week svg { width: 58%; }
+.week small { font-weight: 500; font-size: 0.8125rem; color: var(--text-2); }
+.faq details { background: var(--neutral-0); border: 1px solid var(--border); border-radius: var(--radius-control); margin-bottom: 0.6rem; }
+.faq summary { cursor: pointer; padding: 0.85rem 1.1rem; min-height: 48px; font-weight: 600; }
+.faq summary:focus-visible { outline: 3px solid var(--saffron-300); outline-offset: 2px; border-radius: var(--radius-control); }
+.faq details p { margin: 0; padding: 0 1.1rem 1rem; color: var(--text-2); }
+
+/* Support page */
+.home .intro { margin-bottom: 2rem; }
+.intro h1 { max-width: 17em; }
+.intro .lede { margin-bottom: 0; }
+.asks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.asks .card { margin: 0; display: flex; flex-direction: column; }
+.asks h2 { font-size: 1.3rem; }
+.asks .btn-lg { margin-top: auto; padding: 0 1rem; font-size: 1.05rem; }
+.asks p { overflow-wrap: anywhere; }
+.scenes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; max-width: 760px; margin: 1.5rem auto; }
+.scenes img { display: block; width: 100%; height: auto; border-radius: var(--radius-card); box-shadow: 0 10px 28px rgba(28, 23, 18, 0.14); }
+.note p:first-child { margin-top: 0; }
+.note .sign { font: 600 1.1rem 'Sora', sans-serif; color: var(--action); margin-top: 0.75rem; }
+.home .stories + .last { margin: 3.5rem 0 0; }
+
 @media (max-width: 720px) {
   .home section { margin-bottom: 2.75rem; }
   .home h1 { font-size: 2.125rem; }
-  .home .site-nav .btn { display: none; } /* the same button is right below, in the hero */
+  .front .site-nav .btn { display: none; } /* the same button is right below, in the hero */
   .hero-split, .demo, .family { grid-template-columns: 1fr; }
   .hero-split .btn-lg, .last .btn-lg { width: 100%; }
   .phone { max-width: 270px; margin: 0 auto; aspect-ratio: 64 / 99; object-fit: cover; object-position: top; } /* crops the empty lower part */
   .demo-video { width: 100%; max-width: 270px; margin: 0 auto; }
   .family { padding: 1.5rem; }
+  .points, .asks { grid-template-columns: 1fr; }
+  .points .card { display: flex; align-items: center; gap: 1.25rem; }
+  .points b { min-width: 4.25rem; }
+  .ladder { display: block; }
+  .ladder li { min-height: 0; width: calc(50% + var(--n) * 10%); margin-bottom: 0.5rem; border-radius: var(--radius-control); }
+  .asks .btn-lg { width: 100%; }
+  .scenes { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .scenes img:last-child { display: none; } /* two larger scenes read better than three tiny ones */
 }
 @media (max-width: 640px) {
   header.site-head { position: static; } /* the nav wraps on phones; sticky would cover too much */
