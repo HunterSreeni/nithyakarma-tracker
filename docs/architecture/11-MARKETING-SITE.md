@@ -18,6 +18,10 @@ reachable at both `https://nithyakarma.org` and `https://tranquil-jalebi-88d0eb.
 Shared nav/footer is duplicated across all three files - deliberately no templating,
 since introducing a build step for 3 static pages would be the wrong tradeoff.
 
+**When `style.css` changes, bump `?v=` in the stylesheet link on all five pages.** Browsers
+keep the file for 4 hours, so returning visitors otherwise see new pages with old styles
+(happened on 2026-12-27).
+
 ## Why static, not the React app extended
 
 AI crawlers (GPTBot, ClaudeBot, PerplexityBot, OAI-SearchBot) mostly don't execute
