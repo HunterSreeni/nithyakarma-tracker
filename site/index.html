@@ -3,23 +3,23 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Nithyakarma - Daily Anushtanam Tracker</title>
-<meta name="description" content="Nithyakarma is a daily tracker for nitya karma anushtanam - Sandhyavandhanam, parayanam and japam in the Hindu, Brahmin tradition. Track streaks, punya and tiers, for yourself and your family." />
+<title>Nithyakarma - Track Your Daily Prayers and Practices</title>
+<meta name="description" content="Track your daily prayers and practices - Lalitha Sahasranamam, Vishnu Sahasranamam, Hanuman Chalisa, japam, temple visits and Sandhyavandhanam. Streaks and punya for you and your children. Free on Google Play." />
 <link rel="canonical" href="https://nithyakarma.org/" />
 <link rel="icon" type="image/png" href="/favicon.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="stylesheet" href="/style.css" />
 
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Nithyakarma - Daily Anushtanam Tracker" />
-<meta property="og:description" content="A daily tracker for nitya karma anushtanam - Sandhyavandhanam, parayanam and japam in the Hindu, Brahmin tradition." />
+<meta property="og:title" content="Nithyakarma - Track Your Daily Prayers and Practices" />
+<meta property="og:description" content="Lalitha Sahasranamam, Hanuman Chalisa, japam, temple visits, Sandhyavandhanam - mark each one, keep your streak, and add your children too." />
 <meta property="og:url" content="https://nithyakarma.org/" />
 <meta property="og:site_name" content="Nithyakarma" />
 <meta property="og:image" content="https://nithyakarma.org/og-image.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://nithyakarma.org/og-image.png" />
-<meta name="twitter:title" content="Nithyakarma - Daily Anushtanam Tracker" />
-<meta name="twitter:description" content="A daily tracker for nitya karma anushtanam - Sandhyavandhanam, parayanam and japam in the Hindu, Brahmin tradition." />
+<meta name="twitter:title" content="Nithyakarma - Track Your Daily Prayers and Practices" />
+<meta name="twitter:description" content="Lalitha Sahasranamam, Hanuman Chalisa, japam, temple visits, Sandhyavandhanam - mark each one, keep your streak, and add your children too." />
 
 <script type="application/ld+json">
 {
@@ -28,11 +28,11 @@
   "name": "Nithyakarma",
   "url": "https://nithyakarma.org/",
   "email": "support@nithyakarma.org",
-  "description": "A daily tracker for nitya karma anushtanam - Sandhyavandhanam, parayanam and japam in the Hindu, Brahmin tradition."
+  "description": "Lalitha Sahasranamam, Hanuman Chalisa, japam, temple visits, Sandhyavandhanam - mark each one, keep your streak, and add your children too."
 }
 </script>
 </head>
-<body>
+<body class="home">
 
 <header class="site-head">
   <div class="wrap">
@@ -41,100 +41,73 @@
       <a href="/" aria-current="page">About</a>
       <a href="/karma.html">Karma &amp; Tiers</a>
       <a href="/support.html">Support us</a>
-      <a class="btn" href="https://app.nithyakarma.org" target="_blank" rel="noopener">Open the web app</a>
+      <a class="btn" href="https://play.google.com/store/apps/details?id=org.nithyakarma.app" target="_blank" rel="noopener">Get it on Google Play</a>
     </nav>
   </div>
 </header>
 
 <main>
   <div class="wrap">
-    <section class="hero">
-    <h1>A daily tracker for nitya karma anushtanam</h1>
-    <p class="lede">
-      Sandhyavandhanam, parayanam, japam - and the practices that go with them, kept for the
-      Hindu, Brahmin tradition.
-    </p>
-
-    <div class="platform-badges">
-      <a class="btn" href="https://app.nithyakarma.org" target="_blank" rel="noopener">Open the web app</a>
-      <a class="btn btn-outline" href="https://play.google.com/store/apps/details?id=org.nithyakarma.app" target="_blank" rel="noopener">Get it on Google Play</a>
-      <!-- <a class="btn btn-outline" href="https://apps.apple.com/app/idXXXXXXXXX">Download on the App Store</a> -->
-      <span class="badge">iOS - coming soon</span>
-    </div>
+    <section class="hero-split">
+      <div>
+        <h1>Track your daily prayers and practices</h1>
+        <p class="tagline">Anudinam anushtanam</p>
+        <p class="lede">Mark what you did today, keep your streak alive, and bring your children along.</p>
+        <a class="btn btn-lg" href="https://play.google.com/store/apps/details?id=org.nithyakarma.app" target="_blank" rel="noopener">Get it free on Google Play</a>
+        <p class="also"><a href="https://app.nithyakarma.org" target="_blank" rel="noopener">Use it in your browser</a> <span>iOS - coming soon</span></p>
+      </div>
+      <img class="phone" src="/media/app-today.webp" width="640" height="1302" alt="The Today page in the app: a 7 day streak, Lalitha Sahasranamam marked done, Hanuman Chalisa and Temple Visit still to do">
     </section>
 
-    <p>
-      Nithyakarma was built out of a simple, familiar problem - keeping up a daily practice is easy
-      to start and easy to quietly let slip, and there was no tool made for this specific tradition
-      that made it easy to see, at a glance, what's done and what's not.
-    </p>
+    <section class="demo">
+      <div class="demo-video">
+        <video id="demo" src="/media/demo.mp4" poster="/media/demo-poster.webp" width="720" height="1280" preload="none" controls playsinline aria-label="24 second demo of the Nithyakarma app, with captions"></video>
+        <button id="demo-play" class="demo-play" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span>Watch the demo</span></button>
+      </div>
+      <div>
+        <h2>See how it works - 24 seconds</h2>
+        <ol class="steps">
+          <li><b>Pick your practices</b> Choose the ones you do, or want to begin.</li>
+          <li><b>Mark each one as you finish</b> At home, at the temple, or at the end of the day.</li>
+          <li><b>Keep your streak and grow your punya</b> A missed day need not undo months of practice: streak freezes build up as you go. <a href="/karma.html">How punya and tiers work</a></li>
+        </ol>
+      </div>
+    </section>
 
-    <div class="tiles">
-    <div class="card wide pratah">
-    <h3>What it's for</h3>
-    <p>
-      Mark your Sandhyavandhanam, parayanams and japam as you complete them - even one sandhya of the
-      day keeps your streak alive, and a temple visit counts too, so a packed day never has to mean
-      an empty one. The app tracks your streak, tops up your punya, and moves you up a tier as you
-      keep at it - a missed day here and there doesn't have to reset months of practice, thanks to
-      streak freezes that build up as you go. See exactly <a href="/karma.html">how punya and tiers
-      are calculated</a>.
-    </p>
+    <section>
+      <h2>Practices for the whole family</h2>
+      <ul class="chips">
+        <li>Lalitha Sahasranamam</li><li>Vishnu Sahasranamam</li><li>Hanuman Chalisa</li><li>Shiva Panchakshari Japam</li><li>Soundarya Lahari</li><li>Bhagavad Gita</li><li>Temple visit</li><li>Sandhyavandhanam</li>
+      </ul>
+      <p>And more in the app. It is made for the Hindu, Brahmin tradition. If you keep a different daily practice, we'd genuinely like to hear about it.</p>
+    </section>
 
-    </div>
+    <section class="family card">
+      <div>
+        <h2>Your children too</h2>
+        <p>Your daughter's parayanam and your son's Sandhyavandhanam (after upanayanam), in one place. Children don't need a phone: you mark it for them, and each child has their own streak.</p>
+      </div>
+      <div class="pair">
+        <img src="/media/app-daughter.webp" width="640" height="1302" loading="lazy" alt="Ananya's page: Lalitha Sahasranamam and Hanuman Chalisa done, 9 day streak">
+        <img src="/media/app-son.webp" width="640" height="1302" loading="lazy" alt="Karthik's page: morning Sandhyavandhanam and Hanuman Chalisa done, 12 day streak">
+      </div>
+    </section>
 
-    <div class="card wide">
-    <h3>Jadhagam <span lang="ta">(ஜாதகம்)</span></h3>
-    <p>
-      Make a birth chart for yourself or a family member from the date, time and place of birth -
-      the rasi chart with each graha's degree and house, your star and pada, the birth-day
-      panchangam with the Tamil and Malayalam dates, and the Vimshottari dasa at birth and running
-      now (Lahiri ayanamsa). It is worked out on your device and saved only there - never sent to
-      Nithyakarma. Download it as a JPG or PDF: one free download a month, more after a short video.
-    </p>
-    <p>
-      Available on Android and the web app. Coming in the next major version: porutham, matching
-      the Jadhagams of a bride and groom.
-    </p>
-    </div>
+    <section class="card">
+      <h2>Jadhagam <span lang="ta">(ஜாதகம்)</span></h2>
+      <p>Make a birth chart for yourself or your family, with the star, rasi chart, panchangam and dasa. Your birth details stay on your device. On Android and the web app.</p>
+    </section>
 
-    <div class="card madhyahna">
-    <h3>Family, too</h3>
-    <p>
-      Parents can add family members - typically children - and mark their observances on their
-      behalf, each with their own streak and progress. An optional, first-name-only Bala Sabha
-      leaderboard lets kids see how they're doing against others, entirely opt-in.
-    </p>
+    <section class="last">
+      <h2>Begin with one practice today</h2>
+      <a class="btn btn-lg" href="https://play.google.com/store/apps/details?id=org.nithyakarma.app" target="_blank" rel="noopener">Get it free on Google Play</a>
+      <p>Made and cared for by one person, not a company. Write to <a href="mailto:support@nithyakarma.org">support@nithyakarma.org</a> and it reaches the person who can fix it.</p>
+    </section>
 
-    </div>
-
-    <div class="card sayam">
-    <h3>Respect for every tradition</h3>
-    <p>
-      Nithyakarma is built for one specific tradition and names it plainly, but it isn't a statement
-      about, or against, any other faith or community. If you keep a different daily practice, we'd
-      genuinely like to hear about it.
-    </p>
-
-    </div>
-
-    <div class="card wide soft">
-    <h3>A personal project</h3>
-    <p>
-      This app is made and maintained by one person, not a company - if something's broken, missing,
-      or could be better, reaching out actually reaches the person who can fix it. Write to
-      <a href="mailto:support@nithyakarma.org">support@nithyakarma.org</a>, or see how you can
-      <a href="/support.html">support the project</a>.
-    </p>
-    </div>
-    </div>
-  </div>
-</main>
-
-<footer class="site-foot">
-  <div class="wrap">
-    <div class="foot-social">
-      <span class="label">Stories from the Puranas</span>
+    <section class="stories">
+      <h2>Stories from the Puranas</h2>
+      <p>Short animated stories, with the source named in every one.</p>
+      <div class="foot-social">
       <a class="social" href="https://www.youtube.com/@HinduMythologyGodstoHumans" target="_blank" rel="noopener" aria-label="YouTube: Hindu Mythology - From Gods to Humans">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg>
         YouTube
@@ -144,6 +117,12 @@
         Instagram
       </a>
     </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
     <div class="foot-links">
       <span>&copy; 2026 Nithyakarma</span>
       <a href="/privacy.html">Privacy Policy</a>
@@ -156,6 +135,14 @@
 
 <!-- Cloudflare Web Analytics: automatic RUM injection enabled at the Cloudflare edge
      for nithyakarma.org (23 July 2026) - no snippet needed here, don't re-add one -->
+<script>
+// Big play button over the demo; without JS the normal video controls still work.
+(function () {
+  var v = document.getElementById('demo'), b = document.getElementById('demo-play')
+  v.controls = false; b.hidden = false
+  b.addEventListener('click', function () { v.controls = true; b.hidden = true; v.focus(); v.play() })
+})()
+</script>
 <script type="module" src="/funnel.js"></script>
 </body>
 </html>
