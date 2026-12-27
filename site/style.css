@@ -377,3 +377,11 @@ footer.site-foot .wrap {
 }
 footer.site-foot a { color: var(--text-2); }
 footer.site-foot a:hover { color: var(--ink); }
+
+/* Seven labels do not fit on narrow phones: the ticks speak for themselves, only Freeze keeps its word */
+@media (max-width: 420px) {
+  .week { gap: 0.25rem; }
+  .week li { font-size: 0.8125rem; }
+  .week small { font-size: 0; }
+  .week .frozen small { display: block; margin: 0 -0.75rem; font-size: 0.8125rem; }
+}
