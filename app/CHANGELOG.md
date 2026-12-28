@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.14.0](https://github.com/HunterSreeni/nithyakarma-tracker/compare/app-v1.13.3...app-v1.14.0) (2026-12-28)
+
+
+### Features
+
+* **jadhagam:** find villages and old place names in the birth place search ([b81005f](https://github.com/HunterSreeni/nithyakarma-tracker/commit/b81005f98fa851af1de39a473757e553e920a8af))
+* **jadhagam:** find villages and old place names in the birth place search ([bb952ae](https://github.com/HunterSreeni/nithyakarma-tracker/commit/bb952ae1a557db78aba5459829e1e220accfd6a4))
+* **jadhagam:** running dasa first, and redesigned result pages ([b3016cb](https://github.com/HunterSreeni/nithyakarma-tracker/commit/b3016cbe4a17f023a62c098ce27794a37c3655e6))
+* **jadhagam:** show the running dasa first and redesign the result pages ([f626d71](https://github.com/HunterSreeni/nithyakarma-tracker/commit/f626d71c2ec8c51a04dee3a9bd10596798c7d673))
+
 ## [1.13.3](https://github.com/HunterSreeni/nithyakarma-tracker/compare/app-v1.13.2...app-v1.13.3) (2026-12-28)
 
 
