@@ -38,9 +38,8 @@ let cached = null
 
 // `fresh: true` mints a throwaway session and leaves the shared one alone. Use
 // it from any spec that ends the session it was given - the app's signOut()
-// takes no scope argument, so it is supabase-js's default 'global', which
-// revokes every refresh token for the account and would otherwise poison the
-// cache for the specs that run afterwards.
+// revokes that session, which would otherwise poison the cache for the specs
+// that run afterwards.
 // `email` mints for a different account than E2E_UI_EMAIL (always fresh, never
 // cached) - the destructive journey uses it for e2efull.
 export async function seedSession(page, { fresh = false, email = null } = {}) {
@@ -84,6 +83,20 @@ async function mintSession(email) {
   if (!verified.session) throw new Error('verifyOtp returned no session')
 
   return verified.session
+}
+
+// Asks the auth server whether a session still exists. Read-only: it does not
+// refresh, so the shared cached session is not rotated.
+export async function sessionIsAlive(session) {
+  const anon = createClient(SUPABASE_URL, ANON_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  })
+  const { data, error } = await anon.auth.getUser(session.access_token)
+  // Only the server saying the session is gone counts as signed out; a network
+  // or server error must fail the test, not pass for a sign-out.
+  if (error?.name === 'AuthSessionMissingError') return false
+  if (error) throw new Error(`session check failed: ${error.message}`)
+  return Boolean(data.user)
 }
 
 // Reads the database directly (service role), so a spec can check what the

@@ -72,9 +72,10 @@ export function KarmaPage() {
         Punya is weighted by effort, not flat per log:
       </p>
       <ul>
-        <li><b>+5</b> - most practices (Sandhyavandhanam per sandhya, japam, lighter parayanams)</li>
+        <li><b>+5</b> - most practices (Sandhyavandhanam per sandhya, lighter parayanams)</li>
         <li><b>+8</b> - longer parayanams (Vishnu Sahasranamam, Lalitha Sahasranamam, Soundarya
-          Lahari, Narayaneeyam, Bhagavad Gita, Bhagavatam)</li>
+          Lahari, Narayaneeyam, Bhagavad Gita, Bhagavatam), Shiva Panchakshari Japam, Brahmayagnam
+          and Purusha Suktam</li>
         <li><b>+12</b> - the longest (Sri Rudram, Devi Mahatmyam)</li>
       </ul>
       <p>

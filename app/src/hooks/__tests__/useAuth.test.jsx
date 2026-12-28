@@ -165,6 +165,15 @@ describe('profile cache (cold-restart instant resume)', () => {
     expect(order).toEqual(['release', 'signOut'])
   })
 
+  // supabase-js defaults to 'global', which signs the user out on every device.
+  it('signOut() ends only this device\'s session', async () => {
+    getSession.mockResolvedValue({ data: { session: { user: { id: 'u1', email: 'a@b.com' } } } })
+    const { result } = renderHook(() => useAuth(), { wrapper })
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    await result.current.signOut()
+    expect(signOut).toHaveBeenCalledWith({ scope: 'local' })
+  })
+
   it('signOut() still signs out when cleanup hangs (offline) or fails', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     try {
