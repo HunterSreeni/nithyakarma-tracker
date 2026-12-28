@@ -67,10 +67,11 @@ jobs:
           VITE_SUPABASE_KEY: ${{ secrets.VITE_SUPABASE_KEY }}
           VITE_VAPID_PUBLIC_KEY: ${{ secrets.VITE_VAPID_PUBLIC_KEY }}
           VITE_TURNSTILE_SITE_KEY: ${{ secrets.VITE_TURNSTILE_SITE_KEY }}
+          VITE_GEOAPIFY_KEY: ${{ secrets.VITE_GEOAPIFY_KEY }}
         run: |
           missing=0
           for name in ANDROID_KEYSTORE_B64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD \
-                      GOOGLE_SERVICES_JSON_B64 VITE_SUPABASE_URL VITE_SUPABASE_KEY VITE_VAPID_PUBLIC_KEY VITE_TURNSTILE_SITE_KEY; do
+                      GOOGLE_SERVICES_JSON_B64 VITE_SUPABASE_URL VITE_SUPABASE_KEY VITE_VAPID_PUBLIC_KEY VITE_TURNSTILE_SITE_KEY VITE_GEOAPIFY_KEY; do
             if [ -z "${!name}" ]; then echo "::error::Missing repository secret $name"; missing=1; fi
           done
           exit $missing
@@ -89,6 +90,7 @@ jobs:
           VITE_SUPABASE_KEY: ${{ secrets.VITE_SUPABASE_KEY }}
           VITE_VAPID_PUBLIC_KEY: ${{ secrets.VITE_VAPID_PUBLIC_KEY }}
           VITE_TURNSTILE_SITE_KEY: ${{ secrets.VITE_TURNSTILE_SITE_KEY }}
+          VITE_GEOAPIFY_KEY: ${{ secrets.VITE_GEOAPIFY_KEY }}
           VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
           VITE_APP_URL: https://app.nithyakarma.org
         run: |
@@ -97,6 +99,7 @@ jobs:
             echo "VITE_SUPABASE_KEY=$VITE_SUPABASE_KEY"
             echo "VITE_VAPID_PUBLIC_KEY=$VITE_VAPID_PUBLIC_KEY"
             echo "VITE_TURNSTILE_SITE_KEY=$VITE_TURNSTILE_SITE_KEY"
+            echo "VITE_GEOAPIFY_KEY=$VITE_GEOAPIFY_KEY"
             echo "VITE_SENTRY_DSN=$VITE_SENTRY_DSN"
             echo "VITE_APP_URL=$VITE_APP_URL"
           } > .env

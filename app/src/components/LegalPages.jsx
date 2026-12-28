@@ -4,7 +4,7 @@ import { ChevronLeft } from 'lucide-react'
 const EFFECTIVE = '15 November 2026'
 const CONTACT = 'support@nithyakarma.org'
 
-function LegalShell({ title, children }) {
+function LegalShell({ title, effective = EFFECTIVE, children }) {
   const navigate = useNavigate()
   return (
     <div className="legal-page">
@@ -13,7 +13,7 @@ function LegalShell({ title, children }) {
         <img src="/wordmark.png" alt="Nithyakarma" className="auth-logo-img" style={{ height: '20px', margin: 0 }} />
       </div>
       <h1 className="legal-title">{title}</h1>
-      <div className="legal-date">Effective {EFFECTIVE} · Nithyakarma</div>
+      <div className="legal-date">Effective {effective} · Nithyakarma</div>
       <div className="legal-body">{children}</div>
       <div className="legal-foot">Questions? <a href={`mailto:${CONTACT}`}>{CONTACT}</a></div>
     </div>
@@ -91,7 +91,7 @@ export function TermsPage() {
 
 export function PrivacyPage() {
   return (
-    <LegalShell title="Privacy Policy">
+    <LegalShell title="Privacy Policy" effective="28 December 2026">
       <p>
         This policy explains what <b>Nithyakarma</b> collects in the app and how it is
         used. The app is a personal tracker for your Hindu, Brahmin-tradition daily practices; we
@@ -107,9 +107,10 @@ export function PrivacyPage() {
           (read from your device's clock setting, not your location) so reminders and your daily
           streak follow your own day rather than a server's.</li>
         <li><b>Notifications:</b> your reminder preference and push tokens for web, Android and iPhone.</li>
-        <li><b>Birth details (optional):</b> if you open My birth chart, the date, time and place of
-          birth you enter are saved only on your phone. They are never sent to us, to our analytics
-          or to anyone else, and you can delete them on that screen. On Android they are not
+        <li><b>Birth details (optional):</b> if you make a birth chart, it is saved only on your phone,
+          and you can delete it on that screen. The name, date and time of birth you enter there are
+          never sent to us, to our analytics or to anyone else. The place of birth you type is sent
+          to Geoapify, our place search service, to find the town (see below). On Android charts are not
           included in device backups. On iPhone they can be part of your own iCloud or computer
           backup of the phone, which we cannot access. Deleting the app removes them.</li>
         <li><b>Advertising (Android and iPhone):</b> the only ad is an optional short video you can choose to watch for an extra birth chart download. When it plays, Google AdMob uses device identifiers and an approximate location worked out from your IP address to serve and measure it. On Android this can include the advertising ID; on iPhone we never ask for tracking permission, so iOS does not share the advertising ID with AdMob. Ad-free users never see it.</li>
@@ -129,6 +130,7 @@ export function PrivacyPage() {
         <li><b>Google AdMob</b> - the optional rewarded video on Android and iPhone (skipped when ad-free); AdMob may use device identifiers and approximate location per Google's policies. On first use we ask for consent where required (EEA/UK), and you can review or change that choice.</li>
         <li><b>Sentry</b> - anonymous crash, error and performance reports to keep the app stable (no IP addresses or personal data).</li>
         <li><b>PostHog (EU servers)</b> - product analytics: which screens are visited, how people found us (campaign tags) and whether key steps happen, for example a practice being marked. Events are tied to a random account ID (the same pseudonymous ID our database uses), never your name or email, and never include which practices you do or your gender.</li>
+        <li><b>Geoapify</b> - finds the place of birth when you make a birth chart. It receives only the place name or PIN code you type and, like any online service, your IP address and basic browser details. It does not receive your name, account, or date or time of birth. Geoapify says it deletes the data of successful searches within 24 hours.</li>
         <li><b>WhatsApp</b> - the "share" button simply opens a WhatsApp link with text you choose; we do not send your data to WhatsApp ourselves.</li>
       </ul>
 

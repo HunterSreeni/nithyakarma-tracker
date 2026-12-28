@@ -25,6 +25,8 @@ export default defineConfig(({ command, mode }) => {
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.js',
+    // Tests never call the real place search, even with a key in .env.
+    env: { VITE_GEOAPIFY_KEY: '' },
     // supabase/functions/** runs on Deno, not Vite/Node - its *.test.ts files
     // use Deno.test and jsr: imports that vitest/esbuild can't transform.
     // Run those with `deno test` instead (see the file header comment).

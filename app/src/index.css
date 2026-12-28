@@ -682,7 +682,9 @@ a.verse-card { text-decoration: none; color: inherit; }
 .bc-ampm { flex: 1; min-width: 9rem; margin: 0; }
 .bc-places { list-style: none; margin-top: 0.4rem; border: 1.5px solid var(--warm); border-radius: 10px; overflow: hidden; background: #fff; }
 .bc-places li + li { border-top: 1px solid var(--border); }
-.bc-places button { width: 100%; text-align: left; background: none; border: none; padding: 0.65rem 0.9rem; min-height: 44px; font-size: 0.86rem; display: flex; justify-content: space-between; gap: 0.6rem; align-items: center; color: var(--ink); }
+.bc-places button { width: 100%; text-align: left; background: none; border: none; padding: 0.65rem 0.9rem; min-height: 44px; font-size: 0.86rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 0.6rem; align-items: center; color: var(--ink); }
+.bc-credit { margin-top: 0.6rem; }
+.bc-credit a { color: inherit; text-decoration: underline; }
 .bc-places button:hover, .bc-places button:focus-visible { background: var(--saffron-50); }
 .bc-advanced { margin-top: 0.9rem; font-size: 0.8rem; color: var(--text-2); }
 .bc-advanced summary { cursor: pointer; min-height: 32px; }
