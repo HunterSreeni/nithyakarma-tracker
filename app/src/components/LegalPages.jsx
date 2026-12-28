@@ -159,7 +159,7 @@ export function PrivacyPage() {
       <p>
         The marketing site at nithyakarma.org uses Cloudflare Web Analytics and a small cookieless
         PostHog counter for visit counts and campaign tags. Neither uses cookies or collects personal
-        information; the counter keeps a random visit ID only until you close the browser tab. In the app (web, Android and iPhone) we use PostHog, hosted in the EU, to understand how
+        information; the counter keeps a random visit ID only until you close the browser tab, and records your browser and device type so we can tell people from bots. In the app (web, Android and iPhone) we use PostHog, hosted in the EU, to understand how
         people find and use Nithyakarma. Events carry a random account ID and simple facts such as
         "a practice was marked" or "the day was completed", never your name, email, gender or which
         practices you do. PostHog uses your IP address once, when an event arrives, to work out your
