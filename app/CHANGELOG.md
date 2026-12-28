@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.13.2](https://github.com/HunterSreeni/nithyakarma-tracker/compare/app-v1.13.1...app-v1.13.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* sign out only this device, and correct the punya list ([635e472](https://github.com/HunterSreeni/nithyakarma-tracker/commit/635e47292ffea30a84dd5d0812040756f0170597))
+* sign out only this device, and correct the punya list ([1acca1f](https://github.com/HunterSreeni/nithyakarma-tracker/commit/1acca1fda67313df31ceeaffc152af1a569850f8))
+
 ## [1.13.1](https://github.com/HunterSreeni/nithyakarma-tracker/compare/app-v1.13.0...app-v1.13.1) (2026-11-27)
 
 
