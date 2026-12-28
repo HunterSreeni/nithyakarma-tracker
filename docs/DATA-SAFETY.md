@@ -21,6 +21,7 @@ this in sync whenever data collection changes.
 | **Approximate location** (country, region, city via PostHog GeoIP; the IP itself is discarded) | Regional funnel analysis (e.g. Kerala vs Tamil Nadu) | PostHog EU | PostHog (service provider) | App + site, automatic |
 | **Install referrer** (Android, Play's `referrer` string, utm_* only kept) | Which campaign link led to the install | Device + PostHog EU | PostHog (service provider) | Android, read once |
 | **`app_first_open` event** (install_utm_* + `existing_user` flag) | Install step of the funnel, joined to signups | PostHog EU | PostHog (service provider) | Native app, once per install |
+| **Birth place search text** (what is typed in the place box; the IP address goes with the request) | Find the town for a birth chart | Not stored by us; Geoapify keeps successful requests up to 24 hours | Geoapify (service provider) | Optional, only when making or changing a chart |
 | **Crash/error reports** | Stability | **Sentry** | Sentry (processor) | Only if a crash occurs |
 | **Advertising ID / device identifiers** (Android only) | Serve interstitial ads | Not stored by us - on-device only | **Google AdMob** | Skipped for ad-free users; gated by UMP consent |
 
@@ -73,6 +74,10 @@ this in sync whenever data collection changes.
   **Analytics**, processed ephemerally: no, collection required (no in-app opt-out
   yet), encrypted in transit: yes. PostHog is a service provider processing on
   our behalf, which Play does not count as "sharing".
+- **Birth place search (2026-12-28):** tick **App activity > In-app search history**,
+  purpose **App functionality**, processed ephemerally: no (Geoapify logs requests for
+  up to 24 hours), collection optional, encrypted in transit: yes. Submit this with the
+  first release that has the search. The name, date and time of birth never leave the phone.
 - Tick **"Contains ads"** in the store listing; content rating questionnaire must
   answer "yes" to ads.
 - Provide the hosted Privacy Policy URL: `https://nithyakarma.org/privacy.html`.

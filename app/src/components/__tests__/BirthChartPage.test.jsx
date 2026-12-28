@@ -309,3 +309,83 @@ describe('BirthChartPage accessibility (axe, serious/critical)', () => {
     }
   })
 })
+
+describe('birth place search', () => {
+  const hit = (over) => ({ name: 'Alathur', result_type: 'city', county: 'Alathur', state_district: 'Palakkad', state: 'Kerala', lat: 10.6459, lon: 76.5436, ...over })
+  const type = async (text) => fireEvent.change(await screen.findByLabelText('Place of birth (India)'), { target: { value: text } })
+  beforeEach(() => { vi.stubEnv('VITE_GEOAPIFY_KEY', 'k'); vi.stubGlobal('fetch', vi.fn()) })
+  afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals() })
+  const answer = (...results) => fetch.mockResolvedValue({ ok: true, json: async () => ({ results }) })
+
+  it('sends only the typed place, shows the district and saves the picked village', async () => {
+    answer(hit(), hit({ result_type: 'county' }), hit({ name: 'Kerala', result_type: 'state' }))
+    renderAt('/birth-chart/new')
+    fireEvent.change(await screen.findByLabelText('Name'), { target: { value: 'Secret Name' } })
+    fireEvent.change(screen.getByLabelText('Date of birth'), { target: { value: '1981-02-10' } })
+    fireEvent.change(screen.getByLabelText('Hour'), { target: { value: '9' } })
+    fireEvent.change(screen.getByLabelText('Minutes'), { target: { value: '15' } })
+    await type('Alathur Kerala')
+    const options = await screen.findAllByRole('option')
+    expect(options).toHaveLength(1)
+    expect(options[0]).toHaveTextContent('AlathurPalakkad, Kerala')
+    expect(fetch).toHaveBeenCalledTimes(1)
+    const url = new URL(fetch.mock.calls[0][0])
+    expect(Object.fromEntries(url.searchParams)).toEqual({ text: 'Alathur Kerala', type: 'locality', filter: 'countrycode:in', format: 'json', lang: 'en', limit: '10', apiKey: 'k' })
+
+    fireEvent.click(options[0])
+    expect(screen.getByRole('button', { name: 'Kerala (Malayalam)' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Make chart' }))
+    expect(await screen.findByRole('heading', { name: 'Secret Name' })).toBeInTheDocument()
+    expect(stored()[0].place).toEqual({ name: 'Alathur', area: 'Palakkad', state: 'Kerala', lat: 10.6459, lon: 76.5436, tz: 'Asia/Kolkata' })
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['there is no internet', () => fetch.mockRejectedValue(new TypeError('Failed to fetch'))],
+    ['the daily limit is reached', () => fetch.mockResolvedValue({ ok: false, status: 429 })],
+  ])('uses the built-in list and says so when %s', async (_, fail) => {
+    fail()
+    renderAt('/birth-chart/new')
+    await type('thriss')
+    expect(await screen.findByRole('option', { name: /Thrissur/ })).toBeInTheDocument()
+    expect(screen.getByText(/only bigger towns are listed/)).toBeInTheDocument()
+  })
+
+  it('offers the PIN code area when no town is listed for it', async () => {
+    answer({ result_type: 'postcode', postcode: '678594', county: 'Palakkad', state: 'Kerala', lat: 10.9, lon: 76.5 })
+    renderAt('/birth-chart/new')
+    await type('678594')
+    expect(await screen.findByRole('option', { name: /PIN 678594/ })).toHaveTextContent('Palakkad, Kerala')
+  })
+
+  it('says when nothing matches', async () => {
+    answer()
+    renderAt('/birth-chart/new')
+    await type('zzzzqq')
+    expect(await screen.findByText(/No match/)).toBeInTheDocument()
+    expect(screen.queryByRole('option')).toBeNull()
+  })
+
+  it('ignores a slow answer to an earlier search', async () => {
+    let first
+    fetch.mockImplementationOnce(() => new Promise((r) => { first = r }))
+    renderAt('/birth-chart/new')
+    await type('alat')
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
+    fetch.mockResolvedValue({ ok: true, json: async () => ({ results: [hit({ name: 'Nurani' })] }) })
+    await type('nurani')
+    await screen.findByRole('option', { name: /Nurani/ })
+    first({ ok: true, json: async () => ({ results: [hit()] }) })
+    await new Promise((r) => setTimeout(r, 20))
+    expect(screen.getByRole('option', { name: /Nurani/ })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: /Alathur/ })).toBeNull()
+  })
+
+  it('does not search again when a saved chart is opened for editing', async () => {
+    store([saved])
+    renderAt('/birth-chart/c1/edit')
+    expect(await screen.findByLabelText('Place of birth (India)')).toHaveValue('Thrissur')
+    await new Promise((r) => setTimeout(r, 500))
+    expect(fetch).not.toHaveBeenCalled()
+  })
+})

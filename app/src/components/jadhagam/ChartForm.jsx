@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { searchPlaces, traditionForPlace } from '../../lib/jadhagam/places'
+import { useEffect, useState } from 'react'
+import { findPlaces, traditionForPlace } from '../../lib/jadhagam/places'
 
 // Real-world UTC offsets run from -12:00 to +14:00.
 const validOffset = (s) => {
@@ -8,6 +8,8 @@ const validOffset = (s) => {
   const minutes = (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3]))
   return minutes >= -720 && minutes <= 840
 }
+
+const placeArea = (p) => [p.area, p.state].filter(Boolean).join(', ')
 
 const TRADITIONS = [{ id: 'tamil', label: 'Tamil' }, { id: 'kerala', label: 'Kerala (Malayalam)' }]
 
@@ -29,7 +31,21 @@ export default function ChartForm({ initial, defaultWhose = 'self', selfName, fa
   const [offset, setOffset] = useState(initial?.offsetOverride ?? '')
   const [error, setError] = useState(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const results = useMemo(() => (place && query === place.name ? [] : searchPlaces(query)), [query, place])
+  const [found, setFound] = useState({ q: '', results: [], limited: false })
+  const q = place ? '' : query.trim()
+  const searching = q.length >= 2 && found.q !== q
+  const results = q.length >= 2 && !searching ? found.results : []
+
+  // Search once typing pauses; an older answer never replaces a newer one.
+  useEffect(() => {
+    if (q.length < 2) return
+    const ctrl = new AbortController()
+    const timer = setTimeout(async () => {
+      const answer = await findPlaces(q, ctrl.signal)
+      if (!ctrl.signal.aborted) setFound({ q, ...answer })
+    }, 400)
+    return () => { clearTimeout(timer); ctrl.abort() }
+  }, [q])
 
   const pickWhose = (value, presetName) => {
     setWhose(value)
@@ -100,22 +116,32 @@ export default function ChartForm({ initial, defaultWhose = 'self', selfName, fa
         </div>
 
         <label className="field-label" htmlFor="bc-place">Place of birth (India)</label>
-        <input id="bc-place" className="field-input" autoComplete="off" placeholder="Start typing a town" value={query}
+        <input id="bc-place" className="field-input" autoComplete="off" placeholder="Town, village or PIN code" value={query}
           onChange={(e) => { setQuery(e.target.value); setPlace(null) }} aria-describedby="bc-place-hint" />
         <div id="bc-place-hint" className="greet-sub">
-          {place ? `${place.state} - ${place.lat.toFixed(2)} N, ${place.lon.toFixed(2)} E` : 'Births outside India are coming in a later update. Pick the nearest town if yours is not listed.'}
+          {place ? `${placeArea(place)} - ${place.lat.toFixed(2)} N, ${place.lon.toFixed(2)} E` : 'Many places share a name, so add the district or state: Alathur, Palakkad. If yours is not listed, pick the nearest town. Births outside India are coming in a later update.'}
         </div>
+        <p className="greet-sub" role="status">
+          {searching && 'Searching...'}
+          {q.length >= 2 && !searching && results.length === 0 && 'No match. Try another spelling, the PIN code or the nearest town.'}
+          {q.length >= 2 && !searching && found.limited && ' Full search is not available right now, so only bigger towns are listed.'}
+        </p>
         {results.length > 0 && (
           <ul className="bc-places" role="listbox" aria-label="Matching places">
             {results.map((p) => (
               <li key={`${p.name}-${p.lat}-${p.lon}`}>
                 <button type="button" role="option" aria-selected="false" onClick={() => pickPlace(p)}>
-                  {p.name}<span className="greet-sub">{p.state}</span>
+                  {p.name}<span className="greet-sub">{placeArea(p)}</span>
                 </button>
               </li>
             ))}
           </ul>
         )}
+        <p className="greet-sub bc-credit">
+          Only the place you type is sent to our search service. Powered by{' '}
+          <a href="https://www.geoapify.com/" target="_blank" rel="noreferrer">Geoapify</a>, ©{' '}
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>.
+        </p>
       </div>
 
       <div className="card">
@@ -140,7 +166,7 @@ export default function ChartForm({ initial, defaultWhose = 'self', selfName, fa
         <button type="submit" className="btn-primary">{initial ? 'Save chart' : 'Make chart'}</button>
         <button type="button" className="btn-secondary" onClick={onCancel}>Cancel</button>
       </div>
-      <p className="greet-sub bc-privacy">Saved only on this phone. Never sent to Nithyakarma or anyone else.</p>
+      <p className="greet-sub bc-privacy">Your charts are saved only on this phone. The date and time of birth are never sent to Nithyakarma or anyone else.</p>
 
       {onDelete && (
         <div className="bc-actions bc-delete">
