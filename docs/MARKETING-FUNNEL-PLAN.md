@@ -143,7 +143,7 @@ Implementation plan written 2026-11-14 (Codex-reviewed). Phase 0a ships as one P
   proxy: the WebView has no CSP, and PostHog's CORS was verified to allow the
   Capacitor origin `https://localhost`. Web still uses `/ingest`.
 - The marketing site uses a ~100-line cookieless counter (`site/funnel.js`:
-  `$pageview` + `cta_clicked`, random id per page view, no person profiles) instead
+  `$pageview` + `cta_clicked`, random id per browser tab, browser type, no person profiles) instead
   of the PostHog SDK, which is ~400 KB for a 5-page static site.
 - The app loads the PostHog "slim, no-external" build lazily (about 54 KB gzip,
   outside the startup bundle).

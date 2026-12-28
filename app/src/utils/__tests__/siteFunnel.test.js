@@ -99,6 +99,7 @@ describe('run', () => {
   const memStorage = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) } }
   const fakeWin = (search, sessionStorage = memStorage()) => ({
     location: { search, href: `https://nithyakarma.org/${search}`, pathname: '/', host: 'nithyakarma.org' }, sessionStorage,
+    navigator: { userAgent: 'TestBrowser/1.0' },
   })
 
   it('sends one cookieless pageview through the /ingest proxy', () => {
@@ -111,6 +112,7 @@ describe('run', () => {
     expect(body.properties.$current_url).toBe('https://nithyakarma.org/?utm_source=ig')
     expect(body.properties.utm_source).toBe('ig')
     expect(body.properties.$host).toBe('nithyakarma.org')
+    expect(body.properties.$raw_user_agent).toBe('TestBrowser/1.0')
     expect(body.properties.$session_id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
     expect(document.cookie).toBe('')
   })
@@ -139,6 +141,7 @@ describe('run', () => {
     const click = JSON.parse(fetchMock.mock.calls.at(-1)[1].body)
     expect(click.event).toBe('cta_clicked')
     expect(click.properties.target).toBe('playstore')
+    expect(click.properties.$raw_user_agent).toBe('TestBrowser/1.0')
   })
 
   it('still sends a pageview when even reading sessionStorage throws', () => {

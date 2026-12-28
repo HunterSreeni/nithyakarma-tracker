@@ -103,12 +103,15 @@ export function run(win = window, doc = document) {
   let storage = null
   try { storage = win.sessionStorage } catch { /* blocked */ }
   const { visitor: id, session } = visitIds(storage)
+  // Without a user agent PostHog labels every visit as a bot ($virt_is_bot).
+  const ua = win.navigator?.userAgent
   const page = {
     $session_id: session,
     $host: win.location.host,
     $current_url: cleanUrl(win.location.href),
     $pathname: win.location.pathname,
     $referrer: doc.referrer ? cleanUrl(doc.referrer) : '$direct',
+    $raw_user_agent: ua,
     ...real,
   }
   send('$pageview', page, id)
@@ -117,7 +120,7 @@ export function run(win = window, doc = document) {
     let target = null
     if (/^https:\/\/app\.nithyakarma\.org/.test(href)) { a.href = withUtms(href, utms); target = 'webapp' }
     else if (/^https:\/\/play\.google\.com\/store\/apps\/details\?id=org\.nithyakarma\.app/.test(href)) { a.href = withPlayReferrer(href, utms); target = 'playstore' }
-    if (target) a.addEventListener('click', () => send('cta_clicked', { target, $session_id: session, $current_url: page.$current_url, ...real }, id))
+    if (target) a.addEventListener('click', () => send('cta_clicked', { target, $session_id: session, $current_url: page.$current_url, $raw_user_agent: ua, ...real }, id))
   }
 }
 
