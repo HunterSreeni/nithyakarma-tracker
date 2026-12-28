@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import axe from 'axe-core'
@@ -83,7 +83,7 @@ describe('BirthChartPage', () => {
     expect(h.track.mock.calls.every((c) => c.length === 1)).toBe(true)
 
     fireEvent.click(screen.getByRole('button', { name: 'Planets' }))
-    expect(screen.getAllByRole('row')).toHaveLength(11) // header + lagna + 9 grahas
+    expect(screen.getAllByText('House')).toHaveLength(10) // lagna + 9 grahas
     fireEvent.click(screen.getByRole('button', { name: 'Panchangam' }))
     expect(screen.getByText('Star lord')).toBeInTheDocument()
     // Kerala chart: Kollam year and Malayalam month.
@@ -139,27 +139,14 @@ describe('BirthChartPage', () => {
     expect(screen.getByText('Weekday')).toBeInTheDocument()
   })
 
-  it('shows what is running now on the chart tab', async () => {
+  it('shows the transits and today below the charts', async () => {
     store([saved])
     renderAt('/birth-chart/c1')
-    const now = await screen.findByRole('region', { name: 'Now' })
-    for (const label of ['Dasa', 'Saturn', 'Jupiter', 'Chandrashtamam', 'Star birthday', 'Age', 'Today']) {
-      expect(within(now).getByText(label)).toBeInTheDocument()
+    const also = await screen.findByRole('region', { name: 'Also now' })
+    for (const label of ['Saturn', 'Jupiter', 'Chandrashtamam', 'Star birthday', 'Age', 'Today', 'Tithi', 'Star']) {
+      expect(within(also).getByText(label)).toBeInTheDocument()
     }
-    expect(within(now).getByText(/ dasa, .* bhukti, .* antaram$/)).toBeInTheDocument()
-    expect(within(now).getAllByRole('listitem')).toHaveLength(3) // three chandrashtamam spells
-  })
-
-  it('opens any dasa to show its bhuktis, with antarams under the current one', async () => {
-    store([saved])
-    renderAt('/birth-chart/c1?tab=dasa')
-    await screen.findByText(/Dasa balance at birth/)
-    // The current dasa starts open, with the running bhukti's antarams.
-    expect(screen.getAllByRole('list', { name: /^Bhuktis of / })).toHaveLength(1)
-    expect(screen.getByRole('list', { name: /^Antarams of / })).toBeInTheDocument()
-    const closed = screen.getAllByRole('button', { expanded: false }).find((b) => b.classList.contains('bc-dasa-row'))
-    fireEvent.click(closed)
-    expect(screen.getAllByRole('list', { name: /^Bhuktis of / })).toHaveLength(2)
+    expect(within(also).getAllByRole('listitem')).toHaveLength(3) // three chandrashtamam spells
   })
 
   it('opens a Kerala chart in Malayalam, with Malayalam script on every tab', async () => {
@@ -223,6 +210,62 @@ describe('BirthChartPage', () => {
   })
 })
 
+describe('running dasa', () => {
+  // The dasa and bhukti dates of this birth match an independent calculator (kundligpt.com, 2026-12-28).
+  const palakkad = { name: 'Palakkad', state: 'Kerala', lat: 10.7732, lon: 76.6537, tz: 'Asia/Kolkata' }
+  const sample = { ...saved, tradition: 'kerala', date: '1990-08-14', hour12: 6, minute: 20, place: palakkad }
+  const at = (iso) => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(iso)) }
+  afterEach(() => { vi.useRealTimers() })
+
+  it('gives the dasa, bhukti and antaram their own end dates', async () => {
+    at('2026-12-28T08:00:00Z')
+    store([sample])
+    renderAt('/birth-chart/c1')
+    const run = await screen.findByRole('region', { name: 'Running dasa' })
+    expect(run).toHaveTextContent(/Rahu രാഹു\s*Until February 2029/)
+    expect(run).toHaveTextContent(/Bhukti\s*Moon ചന്ദ്രൻ\s*Until 29 Jan 2028/)
+    expect(run).toHaveTextContent(/Antaram\s*Rahu രാഹു\s*Until 6 Jan 2027/)
+    expect(run).toHaveTextContent('Next antaram: Jupiter, from 6 Jan 2027')
+    fireEvent.click(within(run).getByRole('button', { name: 'See all dasa periods' }))
+    expect(screen.getByRole('button', { name: 'Dasa' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('names the next bhukti, then the next dasa, once the antarams run out', async () => {
+    store([sample])
+    at('2028-01-10T08:00:00Z')
+    const bhukti = renderAt('/birth-chart/c1')
+    expect(await screen.findByText(/^Next bhukti:/)).toHaveTextContent('Mars, from 29 Jan 2028')
+    bhukti.unmount()
+    at('2029-02-10T08:00:00Z')
+    renderAt('/birth-chart/c1')
+    expect(await screen.findByText(/^Next dasa:/)).toHaveTextContent(/Jupiter, from \d+ Feb 2029/)
+  })
+
+  it('folds finished periods and opens any dasa down to its antarams', async () => {
+    at('2026-12-28T08:00:00Z')
+    store([sample])
+    renderAt('/birth-chart/c1?tab=dasa')
+    expect(await screen.findByRole('heading', { name: 'Antarams in Moon bhukti' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^2 finished antarams/ })).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(screen.getByRole('button', { name: /^7 finished bhuktis/ }))
+    expect(screen.getByRole('list', { name: 'Finished bhuktis' }).children).toHaveLength(7)
+    fireEvent.click(screen.getByRole('button', { name: /^Jupiter വ്യാഴം\s*Feb 2029 to Feb 2045/ }))
+    const bhuktis = screen.getByRole('list', { name: 'Bhuktis of Jupiter dasa' })
+    expect(bhuktis.children).toHaveLength(9)
+    fireEvent.click(within(bhuktis).getByRole('button', { name: /^Saturn/ }))
+    expect(within(bhuktis).getByRole('list', { name: 'Antarams of Saturn bhukti' }).children).toHaveLength(9)
+    expect(screen.getByText(/Dasa balance at birth/)).toHaveTextContent('Sun 3y 6m 3d')
+  })
+
+  it('leaves the running card out when the 120-year cycle is over', async () => {
+    at('2026-12-28T08:00:00Z')
+    store([{ ...sample, date: '1900-01-05' }])
+    renderAt('/birth-chart/c1?tab=dasa')
+    expect(await screen.findByRole('heading', { name: 'All dasas' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Running dasa' })).not.toBeInTheDocument()
+  })
+})
+
 describe('helpers', () => {
   it('formats the birth date from the string, not a time zone', () => {
     expect(formatBirthDate('1994-03-05')).toBe('5 Mar 1994')
@@ -260,7 +303,10 @@ describe('BirthChartPage accessibility (axe, serious/critical)', () => {
 
     const chart = renderAt('/birth-chart/c1')
     await screen.findByLabelText('Rasi chart')
-    expect(await serious(chart.container)).toEqual([])
+    for (const tab of ['Chart', 'Panchangam', 'Planets', 'Dasa']) {
+      fireEvent.click(screen.getByRole('button', { name: tab }))
+      expect(await serious(chart.container)).toEqual([])
+    }
   })
 })
 

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { AlertTriangle } from 'lucide-react'
+import { AlertTriangle, ChevronDown } from 'lucide-react'
 import { buildChart, RASIS, NAKSHATRAS, GRAHAS, RASI_LORDS, NAK_SPAN, formatDeg } from '../../lib/jadhagam/chart'
 import { dasaTimeline, currentPeriod, formatYears, DASA_LORDS } from '../../lib/jadhagam/dasa'
 import { birthDetailsToUtc as toUtc, offsetAt, utcOffsetLabel, formatBirthDate } from '../../lib/jadhagam/time'
@@ -15,6 +15,7 @@ const GRAHA = Object.fromEntries(GRAHAS.map((g) => [g.key, g]))
 const bothFor = (tradition) => (x) => `${x.en} (${tradition === 'kerala' ? x.ml : x.ta})`
 const nativeFor = (tradition) => (x) => (tradition === 'kerala' ? x.ml : x.ta)
 const monthYear = (ms) => new Date(ms).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })
+const monthYearLong = (ms) => new Date(ms).toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' })
 
 // South Indian chart: the signs stay fixed round the edge, Meenam top-left.
 // [row, column] on a 4x4 grid for Mesham..Meenam; the middle 2x2 holds the title.
@@ -89,18 +90,66 @@ const dayFmt = (ms, tz) => new Date(ms).toLocaleDateString('en-IN', { day: 'nume
 const dayTimeFmt = (ms, tz) => new Date(ms).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: tz })
 const isoFmt = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 
-function NowCard({ chart, details, utc, timeline }) {
+// Planet name in English plus the script of the chart's tradition.
+function Graha({ lord, tradition }) {
+  return <>{GRAHA[lord].en} <span className="bc-native">{nativeFor(tradition)(GRAHA[lord])}</span></>
+}
+
+// The dasa, bhukti and antaram running at nowMs, and the period that follows.
+function runningPeriods(timeline, nowMs) {
+  const period = currentPeriod(timeline, nowMs)
+  if (!period) return null
+  // Summed dates can end a rounding error before the parent does; the last one runs then.
+  const { md, bhukti = md.bhuktis[8] } = period
+  const subs = antarams(bhukti)
+  const antaram = subs.find((a) => nowMs >= a.start && nowMs < a.end) ?? subs[8]
+  const after = (list, x) => list[list.indexOf(x) + 1]
+  const next = [['antaram', after(subs, antaram)], ['bhukti', after(md.bhuktis, bhukti)], ['dasa', after(timeline.periods, md)]].find(([, x]) => x)
+  return { md, bhukti, antaram, next }
+}
+
+// AI-DEV NOTE: each level carries its own end date. The old banner put the bhukti's
+// dates under "Rahu dasa, Moon bhukti", which read as the dasa ending with the
+// bhukti (Sreeni, 2026-12-28). Show end dates, never a countdown or a forecast.
+function RunningDasa({ running, utc, tz, tradition, onSeeAll }) {
+  const { md, bhukti, antaram, next } = running
+  const start = Math.max(md.start, utc.getTime())
+  const done = Math.round(((Date.now() - start) / (md.end - start)) * 100)
+  return (
+    <section className="bc-run" aria-labelledby="bc-run-h">
+      <h2 className="bc-run-label" id="bc-run-h">Running dasa</h2>
+      <p className="bc-run-lord"><Graha lord={md.lord} tradition={tradition} /></p>
+      <p className="bc-run-until">Until {monthYearLong(md.end)}</p>
+      <div className="bc-run-bar" aria-hidden="true"><span style={{ width: `${done}%` }} /></div>
+      <div className="bc-run-ends"><span>{monthYear(start)}</span><span>{monthYear(md.end)}</span></div>
+      <dl>
+        {[['Bhukti', bhukti], ['Antaram', antaram]].map(([label, x]) => (
+          <div key={label} className="bc-run-row">
+            <dt>{label}</dt>
+            <dd><b><Graha lord={x.lord} tradition={tradition} /></b><span>Until <b>{dayFmt(x.end, tz)}</b></span></dd>
+          </div>
+        ))}
+      </dl>
+      {onSeeAll && (
+        <>
+          {next && <p className="bc-run-next">Next {next[0]}: <b>{GRAHA[next[1].lord].en}</b>, from {dayFmt(next[1].start, tz)}</p>}
+          <button type="button" className="bc-run-all" onClick={onSeeAll}>See all dasa periods</button>
+        </>
+      )}
+    </section>
+  )
+}
+
+function AlsoNow({ chart, details, utc }) {
   const tz = details.place.tz
-  const data = useMemo(() => {
+  const { birthMonth, saturn, jupiter, spells, starBirthday, age, today } = useMemo(() => {
     const nowMs = Date.now()
     const rasi = chart.star.rasi
-    const period = currentPeriod(timeline, nowMs)
-    const antaram = period ? antarams(period.bhukti).find((a) => nowMs >= a.start && nowMs < a.end) : null
     const birthMonth = birthPanchangam(utc, details.place, details.tradition).solar.month
     const sun = siderealLon('Sun', new Date(nowMs))
     const moon = siderealLon('Moon', new Date(nowMs))
     return {
-      period, antaram, birthMonth,
+      birthMonth,
       saturn: saturnNow(rasi, nowMs),
       jupiter: jupiterNow(rasi, nowMs),
       spells: chandrashtamam(rasi, nowMs),
@@ -108,9 +157,8 @@ function NowCard({ chart, details, utc, timeline }) {
       age: ageOn(details.date, localDate(new Date(nowMs), tz)),
       today: { tithi: tithiYogaKarana(sun, moon).tithi, star: NAKSHATRAS[Math.floor(moon / NAK_SPAN)].en },
     }
-  }, [chart, details, utc, timeline, tz])
-  const { period, antaram, saturn, jupiter, spells, starBirthday, age, today } = data
-  const monthName = details.tradition === 'kerala' ? MALAYALAM_MONTHS[data.birthMonth] : TAMIL_MONTHS[data.birthMonth].en
+  }, [chart, details, utc, tz])
+  const monthName = details.tradition === 'kerala' ? MALAYALAM_MONTHS[birthMonth] : TAMIL_MONTHS[birthMonth].en
   const change = saturn.signChange ? `Saturn changes sign on ${dayFmt(saturn.signChange, tz)}.` : ''
   const sat = saturn.kind === 'ezharai'
     ? { title: `Ezharai sani, phase ${saturn.phase} of 3 (${saturn.phaseName})`, sub: `From ${monthYear(saturn.start)} to about ${monthYear(saturn.end)}. ${change}` }
@@ -119,53 +167,37 @@ function NowCard({ chart, details, utc, timeline }) {
       : saturn.kind === 'arthashtama'
         ? { title: 'Arthashtama sani (Saturn in the 4th from your rasi)', sub: change }
         : { title: `Saturn in the ${ORD(saturn.house)} from your rasi`, sub: change }
+  const tiles = [
+    ['Saturn', sat.title, sat.sub],
+    ['Jupiter', `Guru in the ${ORD(jupiter.house)} from your rasi`, jupiter.signChange ? `Changes sign on ${dayFmt(jupiter.signChange, tz)}.` : ''],
+    starBirthday && ['Star birthday', isoFmt(starBirthday), `${NAKSHATRAS[chart.star.nakshatra].en} in ${monthName}, by the star ${details.tradition === 'kerala' ? '6 nazhigai after sunrise' : 'at sunrise'} at ${details.place.name}.`],
+    ['Age', `${age.years} years ${age.months} months`, ''],
+  ].filter(Boolean)
 
   return (
-    <section className="card bc-nowcard" aria-labelledby="bc-now-h">
-      <h2 className="card-h" id="bc-now-h">Now</h2>
-      <dl className="bc-now-list">
-        {period && (
-          <div>
-            <dt>Dasa</dt>
-            <dd>
-              <b>{GRAHA[period.md.lord].en} dasa, {GRAHA[period.bhukti.lord].en} bhukti{antaram ? `, ${GRAHA[antaram.lord].en} antaram` : ''}</b>
-              <span>{antaram ? `Antaram until ${dayFmt(antaram.end, tz)}. ` : ''}Bhukti until {dayFmt(period.bhukti.end, tz)}. Dasa until {monthYear(period.md.end)}.</span>
-            </dd>
-          </div>
-        )}
-        <div><dt>Saturn</dt><dd><b>{sat.title}</b><span>{sat.sub}</span></dd></div>
-        <div>
-          <dt>Jupiter</dt>
-          <dd><b>Guru in the {ORD(jupiter.house)} from your rasi</b><span>{jupiter.signChange ? `Changes sign on ${dayFmt(jupiter.signChange, tz)}.` : ''}</span></dd>
-        </div>
-        <div>
-          <dt>Chandrashtamam</dt>
-          <dd>
-            <b>Moon in the 8th from your rasi</b>
-            <ul className="bc-spells">
-              {spells.map((x) => <li key={x.start}>{dayTimeFmt(x.start, tz)} to {dayTimeFmt(x.end, tz)}</li>)}
-            </ul>
-          </dd>
-        </div>
-        {starBirthday && (
-          <div>
-            <dt>Star birthday</dt>
-            <dd><b>{isoFmt(starBirthday)}</b><span>{NAKSHATRAS[chart.star.nakshatra].en} in {monthName}, by the star {details.tradition === 'kerala' ? '6 nazhigai after sunrise' : 'at sunrise'} at {details.place.name}.</span></dd>
-          </div>
-        )}
-        <div><dt>Age</dt><dd><b>{age.years} years {age.months} months</b></dd></div>
-        <div><dt>Today</dt><dd><b>{today.tithi}, {today.star}</b><span>Tithi and star right now.</span></dd></div>
+    <section aria-labelledby="bc-also-h">
+      <h2 className="bc-h" id="bc-also-h">Also now</h2>
+      <dl className="bc-tiles">
+        {tiles.map(([k, v, note]) => <div key={k} className="bc-tile"><dt>{k}</dt><dd><b>{v}</b>{note && <span>{note}</span>}</dd></div>)}
       </dl>
-      <p className="greet-sub">Transits are counted from your birth rasi (Moon sign). These are traditional labels, not predictions.</p>
+      <div className="card">
+        <h3 className="bc-h">Chandrashtamam</h3>
+        <p className="greet-sub">Moon in the 8th from your rasi</p>
+        <ul className="bc-spells">
+          {spells.map((x) => <li key={x.start}><span>{dayTimeFmt(x.start, tz)}</span><b>to {dayTimeFmt(x.end, tz)}</b></li>)}
+        </ul>
+      </div>
+      <Rows title="Today" sub="Tithi and star right now" rows={[['Tithi', today.tithi], ['Star', today.star]]} />
+      <p className="greet-sub bc-note">Transits are counted from your birth rasi (Moon sign). These are traditional labels, not predictions.</p>
     </section>
   )
 }
 
-function ChartTab({ chart, lang, setLang, details, utc, timeline }) {
+function ChartTab({ chart, lang, setLang, details, utc, running, onSeeAll }) {
   const t = L[lang]
   return (
     <>
-      <NowCard chart={chart} details={details} utc={utc} timeline={timeline} />
+      {running && <RunningDasa running={running} utc={utc} tz={details.place.tz} tradition={details.tradition} onSeeAll={onSeeAll} />}
       <div className="bc-langs" role="group" aria-label="Label language">
         <span>Labels</span>
         {LANGS.map((l) => (
@@ -173,14 +205,15 @@ function ChartTab({ chart, lang, setLang, details, utc, timeline }) {
         ))}
       </div>
       <div className="card">
-        <h2 className="card-h">{t.rasiChart}</h2>
+        <h2 className="bc-h">{t.rasiChart}</h2>
         <RasiGrid title="Rasi chart" caption={t.rasi} grahas={chart.grahas} field="rasi" lang={lang} />
       </div>
       <div className="card">
-        <h2 className="card-h">{t.amsamChart}</h2>
+        <h2 className="bc-h">{t.amsamChart}</h2>
         <RasiGrid title="Amsam chart" caption={t.amsam} grahas={chart.grahas} field="navamsa" lang={lang} />
         <div className="greet-sub bc-legend">{t.legend}</div>
       </div>
+      <AlsoNow chart={chart} details={details} utc={utc} />
     </>
   )
 }
@@ -189,10 +222,11 @@ const PAKSHA = { Shukla: 'Shukla (வளர்பிறை)', Krishna: 'Krishna 
 const PAKSHA_ML = { Shukla: 'Shukla (ശുക്ലപക്ഷം)', Krishna: 'Krishna (കൃഷ്ണപക്ഷം)' }
 const clock = (d, tz) => (d ? d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: tz }) : '-')
 
-function Rows({ title, rows }) {
+function Rows({ title, sub, rows }) {
   return (
     <div className="card">
-      <h2 className="card-h">{title}</h2>
+      <h2 className="bc-h">{title}</h2>
+      {sub && <p className="greet-sub">{sub}</p>}
       <dl className="bc-rows">
         {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
@@ -212,14 +246,16 @@ function PanchangamTab({ chart, details, utc }) {
     kerala
       ? ['Malayalam month, date', `${MALAYALAM_MONTHS[p.solar.month]} ${p.solar.day} (${RASIS[p.solar.month].ml} ${p.solar.day})`]
       : ['Tamil month, date', `${TAMIL_MONTHS[p.solar.month].en} ${p.solar.day} (${TAMIL_MONTHS[p.solar.month].ta} ${p.solar.day})`],
-    ['Paksha', kerala ? PAKSHA_ML[p.paksha] : PAKSHA[p.paksha]],
+    ['Sunrise', clock(p.sunrise, tz)],
+    ['Sunset', clock(p.sunset, tz)],
+    ['Born after sunrise', p.nazhigai ? `${p.nazhigai.nazhigai} nazhigai ${p.nazhigai.vinadi} vinadi` : '-'],
+  ]
+  const panchangam = [
     ['Tithi', p.tithi],
+    ['Paksha', kerala ? PAKSHA_ML[p.paksha] : PAKSHA[p.paksha]],
     ['Nakshatra', `${both(star)}, pada ${chart.star.pada}`],
     ['Yogam', p.yoga],
     ['Karanam', p.karana],
-    ['Sunrise / sunset', `${clock(p.sunrise, tz)} / ${clock(p.sunset, tz)}`],
-    ['Born after sunrise', p.nazhigai ? `${p.nazhigai.nazhigai} nazhigai ${p.nazhigai.vinadi} vinadi` : '-'],
-    ['Ayanamsa (Lahiri)', formatDeg(chart.ayanamsa)],
   ]
   const lords = [
     ['Star lord', both(GRAHA[DASA_LORDS[chart.star.nakshatra % 9].key])],
@@ -230,10 +266,11 @@ function PanchangamTab({ chart, details, utc }) {
   ]
   return (
     <>
-      <Rows title="Birth-day panchangam" rows={day} />
-      <Rows title="Star details" rows={lords} />
+      <Rows title="Birth day" rows={day} />
+      <Rows title="Panchangam" sub="At the time of birth" rows={panchangam} />
+      <Rows title="Star, rasi and lagna" rows={lords} />
       <p className="greet-sub bc-note">
-        {kerala ? 'Kerala tradition: a month starts on the sankranti day only if the Sun enters the sign before aparahna (3/5 of daylight).'
+        Ayanamsa (Lahiri): {formatDeg(chart.ayanamsa)}. {kerala ? 'Kerala tradition: a month starts on the sankranti day only if the Sun enters the sign before aparahna (3/5 of daylight).'
           : 'Tamil tradition: a month starts on the sankranti day only if the Sun enters the sign before sunset.'}
         {' '}The day runs sunrise to sunrise, so a birth before sunrise takes the previous day. 1 nazhigai = 24 minutes, 1 vinadi = 24 seconds.
       </p>
@@ -248,114 +285,120 @@ function PlanetsTab({ chart, tradition }) {
   return (
     <>
       <div className="card">
-        <h2 className="card-h">Planets</h2>
-        <div className="bc-table-wrap">
-          <table className="bc-table">
-            <thead><tr><th scope="col">Graha</th><th scope="col">Rasi</th><th scope="col">Degree</th><th scope="col">Star, pada</th><th scope="col">House</th></tr></thead>
-            <tbody>
-              {chart.grahas.map((g) => (
-                <tr key={g.key}>
-                  <th scope="row">
-                    {g.en}<span className="bc-ta">{native(g)}</span>
-                    {(g.vakra || g.dignity) && (
-                      <span className="bc-badges">
-                        {g.vakra && <span className="bc-badge bc-badge-vakra">Vakra</span>}
-                        {g.dignity && <span className={`bc-badge bc-badge-${g.dignity}`}>{DIGNITY[g.dignity]}</span>}
-                      </span>
-                    )}
-                  </th>
-                  <td>{RASIS[g.rasi].en}</td>
-                  <td className="bc-num">{formatDeg(g.degInRasi)}</td>
-                  <td>{NAKSHATRAS[g.nakshatra].en}, {g.pada}</td>
-                  <td className="bc-num">{g.house}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <h2 className="bc-h">Planets at birth</h2>
+        <p className="greet-sub">Rasi and degree, then star and pada</p>
+        <ul className="bc-planets">
+          {chart.grahas.map((g) => (
+            <li key={g.key}>
+              <div className="bc-planet">
+                <div className="bc-planet-name">
+                  <b>{g.en}</b> <span className="bc-native">{native(g)}</span>
+                  {g.vakra && <span className="bc-badge bc-badge-vakra">Vakra</span>}
+                  {g.dignity && <span className={`bc-badge bc-badge-${g.dignity}`}>{DIGNITY[g.dignity]}</span>}
+                </div>
+                <div>{RASIS[g.rasi].en} {formatDeg(g.degInRasi)}</div>
+                <div className="bc-planet-star">{NAKSHATRAS[g.nakshatra].en}, pada {g.pada}</div>
+              </div>
+              <div className="bc-house"><span>House</span> <b>{g.house}</b></div>
+            </li>
+          ))}
+        </ul>
       </div>
-      <p className="greet-sub bc-note">Vakra = retrograde, from the planet's motion at birth. Exalted, debilitated and own sign follow the classical Parashari sign table. Rahu and Ketu use the mean node, as Tamil jathagams do.</p>
+      <p className="greet-sub bc-note">Vakra = retrograde, from the planet's motion at birth. Houses are counted from the lagna. Exalted, debilitated and own sign follow the classical Parashari sign table. Rahu and Ketu use the mean node, as Tamil jathagams do.</p>
     </>
   )
 }
 
-function DasaTab({ timeline, utc, tz, tradition }) {
-  const native = nativeFor(tradition)
+// One tappable period; children render only once it is open.
+function Period({ title, dates, now, children }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <li className={now ? 'on' : undefined}>
+      <button type="button" className="bc-period" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span><b>{title}</b><span>{dates}</span></span>
+        <ChevronDown size={18} strokeWidth={2.5} aria-hidden="true" className={open ? 'bc-open' : undefined} />
+      </button>
+      {open && children()}
+    </li>
+  )
+}
+
+function DasaTab({ timeline, running, utc, tz, tradition }) {
   const nowMs = Date.now()
-  const now = currentPeriod(timeline, nowMs)
-  const [open, setOpen] = useState(() => new Set(now ? [now.md.start] : []))
-  const toggle = (key) => setOpen((prev) => {
-    const next = new Set(prev)
-    if (next.has(key)) next.delete(key)
-    else next.add(key)
-    return next
-  })
-  const nowAntaram = now ? antarams(now.bhukti).find((a) => nowMs >= a.start && nowMs < a.end) : null
+  const birth = utc.getTime()
+  const lived = (list) => list.filter((x) => x.end > birth)
+  const months = (x) => `${monthYear(Math.max(x.start, birth))} to ${monthYear(x.end)}`
+  const days = (x) => `${dayFmt(Math.max(x.start, birth), tz)} to ${dayFmt(x.end, tz)}`
+  const name = (x) => <>{GRAHA[x.lord].en}{nowMs >= x.start && nowMs < x.end ? ', now' : ''} <span className="bc-native">{nativeFor(tradition)(GRAHA[x.lord])}</span></>
+
+  const antaramRows = (list, date) => list.map((a) => (
+    <li key={a.start} className={`bc-antaram ${nowMs >= a.start && nowMs < a.end ? 'on' : ''}`}><span>{name(a)}</span><span className="bc-num">{date(a)}</span></li>
+  ))
+  const bhuktiRows = (list) => list.map((b) => (
+    <Period key={b.start} title={name(b)} dates={months(b)} now={b === running?.bhukti}>
+      {() => <ul className="bc-periods bc-sub" aria-label={`Antarams of ${GRAHA[b.lord].en} bhukti`}>{antaramRows(lived(antarams(b)), days)}</ul>}
+    </Period>
+  ))
+  // Finished periods fold into one row, so the running one is near the top.
+  const folded = (list, what, rows) => {
+    const past = list.filter((x) => x.end <= nowMs)
+    return (
+      <>
+        {past.length > 0 && (
+          <Period title={`${past.length} finished ${what}${past.length === 1 ? '' : 's'}`} dates={`${monthYear(Math.max(past[0].start, birth))} to ${monthYear(past[past.length - 1].end)}`}>
+            {() => <ul className="bc-periods bc-sub" aria-label={`Finished ${what}s`}>{rows(past)}</ul>}
+          </Period>
+        )}
+        {rows(list.filter((x) => x.end > nowMs))}
+      </>
+    )
+  }
+
   return (
     <>
-      {now && (
-        <div className="bc-now-banner">
-          <span className="bc-now-label">Now</span>
-          <b>{GRAHA[now.md.lord].en} dasa, {GRAHA[now.bhukti.lord].en} bhukti</b>
-          <span>{monthYear(Math.max(now.bhukti.start, utc.getTime()))} to {monthYear(now.bhukti.end)}</span>
-        </div>
+      {running && (
+        <>
+          <RunningDasa running={running} utc={utc} tz={tz} tradition={tradition} />
+          <div className="card">
+            <h2 className="bc-h">Antarams in {GRAHA[running.bhukti.lord].en} bhukti</h2>
+            <p className="greet-sub">Each one runs until the date shown</p>
+            <ul className="bc-periods">{folded(lived(antarams(running.bhukti)), 'antaram', (list) => antaramRows(list, (a) => dayFmt(a.end, tz)))}</ul>
+          </div>
+          <div className="card">
+            <h2 className="bc-h">Bhuktis in {GRAHA[running.md.lord].en} dasa</h2>
+            <p className="greet-sub">Tap a bhukti for its antarams</p>
+            <ul className="bc-periods">{folded(lived(running.md.bhuktis), 'bhukti', bhuktiRows)}</ul>
+          </div>
+        </>
       )}
       <div className="card">
-        <p className="bc-now">Dasa balance at birth: <b>{GRAHA[timeline.balance.lord].en} {formatYears(timeline.balance.years)}</b></p>
-        <ol className="bc-dasas">
-          {timeline.periods.map((p) => {
-            const isNow = now?.md === p
-            const isOpen = open.has(p.start)
-            return (
-              <li key={p.start} className={isNow ? 'on' : undefined}>
-                <button type="button" className="bc-dasa-row" aria-expanded={isOpen} onClick={() => toggle(p.start)}>
-                  <span>{GRAHA[p.lord].en}{isNow ? ' (now)' : ''} <span className="bc-ta">{native(GRAHA[p.lord])}</span></span>
-                  <span className="bc-num">{monthYear(Math.max(p.start, utc.getTime()))} to {monthYear(p.end)} <span aria-hidden="true">{isOpen ? '-' : '+'}</span></span>
-                </button>
-                {isOpen && (
-                  <ol className="bc-bhuktis" aria-label={`Bhuktis of ${GRAHA[p.lord].en} dasa`}>
-                    {p.bhuktis.filter((b) => b.end > utc.getTime()).map((b) => {
-                      const bNow = now?.bhukti === b
-                      return (
-                        <li key={b.start} className={bNow ? 'on' : undefined}>
-                          <div className="bc-bhukti-row">
-                            <span>{GRAHA[b.lord].en}{bNow ? ' (now)' : ''}</span>
-                            <span className="bc-num">{monthYear(Math.max(b.start, utc.getTime()))} to {monthYear(b.end)}</span>
-                          </div>
-                          {bNow && (
-                            <ol className="bc-antarams" aria-label={`Antarams of ${GRAHA[b.lord].en} bhukti`}>
-                              {antarams(b).filter((a) => a.end > utc.getTime()).map((a) => (
-                                <li key={a.start} className={nowAntaram && a.start === nowAntaram.start ? 'on' : undefined}>
-                                  <span>{GRAHA[a.lord].en}</span>
-                                  <span className="bc-num">{dayFmt(Math.max(a.start, utc.getTime()), tz)} to {dayFmt(a.end, tz)}</span>
-                                </li>
-                              ))}
-                            </ol>
-                          )}
-                        </li>
-                      )
-                    })}
-                  </ol>
-                )}
-              </li>
-            )
-          })}
-        </ol>
-        <div className="greet-sub">
-          Tap a dasa for its bhuktis. Vimshottari, longitude method, 365.25-day years. Family jathagams often
-          take the star's end time from a panchangam, so their dates can differ by a few months.
-        </div>
+        <h2 className="bc-h">All dasas</h2>
+        <p className="greet-sub">Tap a dasa for its bhuktis</p>
+        <ul className="bc-periods">
+          {timeline.periods.map((p) => (
+            <Period key={p.start} title={name(p)} dates={months(p)} now={p === running?.md}>
+              {() => <ul className="bc-periods bc-sub" aria-label={`Bhuktis of ${GRAHA[p.lord].en} dasa`}>{bhuktiRows(lived(p.bhuktis))}</ul>}
+            </Period>
+          ))}
+        </ul>
       </div>
+      <p className="greet-sub bc-note">
+        Dasa balance at birth: <b>{GRAHA[timeline.balance.lord].en} {formatYears(timeline.balance.years)}</b>. Vimshottari,
+        longitude method, 365.25-day years. Family jathagams often take the star's end time from a
+        panchangam, so their dates can differ by a few months.
+      </p>
     </>
   )
 }
 
-export default function ChartView({ details }) {
+export default function ChartView({ details, back }) {
   const utc = useMemo(() => toUtc(details), [details])
   const chart = useMemo(() => buildChart({ utc, lat: details.place.lat, lon: details.place.lon }), [utc, details])
   const timeline = useMemo(() => dasaTimeline(chart.moonLon, utc.getTime()), [chart, utc])
+  const running = runningPeriods(timeline, Date.now())
   const [params, setParams] = useSearchParams()
   const tab = TABS.some((t) => t.id === params.get('tab')) ? params.get('tab') : 'chart'
+  const showTab = (id) => setParams({ tab: id }, { replace: true })
   const [lang, setLang] = useState(details.tradition === 'kerala' ? 'ml' : 'ta')
   const offsetUsed = details.offsetOverride || utcOffsetLabel(offsetAt(utc, details.place.tz)).slice(3)
   const star = NAKSHATRAS[chart.star.nakshatra]
@@ -363,24 +406,22 @@ export default function ChartView({ details }) {
 
   return (
     <>
-      <div className="bc-head">
-        <div className="bc-head-top">
-          <h1 className="bc-head-name">{details.name}</h1>
-          <Link to={`/birth-chart/${details.id}/edit`} className="bc-head-edit">Edit</Link>
-        </div>
-        <p className="bc-head-sub">
-          {formatBirthDate(details.date)}, {details.hour12}:{String(details.minute).padStart(2, '0')} {details.ampm} - {details.place.name} (UTC{offsetUsed})
-        </p>
-        <div className="bc-chips-row">
-          <span className="bc-chip">Star: <b>{name(star)} {chart.star.pada}</b></span>
-          <span className="bc-chip">Rasi: <b>{name(RASIS[chart.star.rasi])}</b></span>
-          <span className="bc-chip">Lagna: <b>{name(RASIS[chart.lagna])}</b></span>
+      <div className="bc-topbar">
+        {back}
+        <div className="bc-top-actions">
+          <Link to={`/birth-chart/${details.id}/edit`} className="bc-top-btn">Edit</Link>
+          <DownloadCard details={details} chart={chart} timeline={timeline} utc={utc} />
         </div>
       </div>
-
-      <DownloadCard details={details} chart={chart} timeline={timeline} utc={utc} />
-
-      <DisclaimerLine />
+      <h1 className="bc-name">{details.name}</h1>
+      <p className="greet-sub">
+        {formatBirthDate(details.date)}, {details.hour12}:{String(details.minute).padStart(2, '0')} {details.ampm} - {details.place.name} (UTC{offsetUsed})
+      </p>
+      <dl className="bc-facts">
+        <div><dt>Star</dt><dd>{name(star)} {chart.star.pada}</dd></div>
+        <div><dt>Rasi</dt><dd>{name(RASIS[chart.star.rasi])}</dd></div>
+        <div><dt>Lagna</dt><dd>{name(RASIS[chart.lagna])}</dd></div>
+      </dl>
 
       {chart.warnings.length > 0 && (
         <div className="bc-warning" role="status">
@@ -395,15 +436,16 @@ export default function ChartView({ details }) {
       <nav className="bc-tabs" aria-label="Chart sections">
         {TABS.map((t) => (
           <button key={t.id} type="button" className={`bc-tab ${tab === t.id ? 'on' : ''}`} aria-current={tab === t.id ? 'page' : undefined}
-            onClick={() => setParams({ tab: t.id }, { replace: true })}>{t.label}</button>
+            onClick={() => showTab(t.id)}>{t.label}</button>
         ))}
       </nav>
 
-      {tab === 'chart' && <ChartTab chart={chart} lang={lang} setLang={setLang} details={details} utc={utc} timeline={timeline} />}
+      {tab === 'chart' && <ChartTab chart={chart} lang={lang} setLang={setLang} details={details} utc={utc} running={running} onSeeAll={() => showTab('dasa')} />}
       {tab === 'panchangam' && <PanchangamTab chart={chart} details={details} utc={utc} />}
       {tab === 'planets' && <PlanetsTab chart={chart} tradition={details.tradition} />}
-      {tab === 'dasa' && <DasaTab timeline={timeline} utc={utc} tz={details.place.tz} tradition={details.tradition} />}
+      {tab === 'dasa' && <DasaTab timeline={timeline} running={running} utc={utc} tz={details.place.tz} tradition={details.tradition} />}
 
+      <DisclaimerLine />
       <p className="greet-sub bc-method">
         Method: drik positions from astronomy-engine, Lahiri (Chitrapaksha) ayanamsa, mean Rahu and Ketu,
         houses counted from the lagna sign. Places: {PLACES_ATTRIBUTION}.
