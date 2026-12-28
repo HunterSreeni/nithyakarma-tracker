@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { SEEDING_CONFIGURED, seedSession } from './helpers/session.js'
+import { SEEDING_CONFIGURED, seedSession, sessionIsAlive } from './helpers/session.js'
 
 // Sign-out flow against the preserved, stable e2e account (has a profile
 // already, kept as-is until Play Store release - see memory). Non-destructive:
@@ -15,20 +15,27 @@ test.describe('Sign out', () => {
   // expected, so a missing one is a configuration failure and must be loud.
   test.skip(!SEEDING_CONFIGURED && !process.env.CI, 'session seeding env not set (local run)')
 
-  test('logging out from the topbar returns to the auth screen', async ({ page }) => {
+  test('logging out from the topbar returns to the auth screen and keeps other devices signed in', async ({ page, browser }) => {
     expect(
       SEEDING_CONFIGURED,
       'CI must provide SUPABASE_SERVICE_ROLE_KEY and E2E_UI_EMAIL for session seeding',
     ).toBe(true)
 
-    // Fresh, not the shared session: this test signs out, and signOut() is
-    // global-scope, so reusing the cached session here would revoke it for
-    // every spec that runs after this one.
-    await seedSession(page, { fresh: true })
+    // The shared session stands in for the user's other device.
+    const other = await browser.newContext()
+    const otherDevice = await seedSession(await other.newPage())
+    await other.close()
+
+    // Fresh, not the shared session: signing out revokes this one, and the
+    // specs that run after this one still need the shared session.
+    const thisDevice = await seedSession(page, { fresh: true })
     await page.goto('/')
     await expect(page.getByRole('button', { name: 'Logout' })).toBeVisible({ timeout: 15000 })
 
     await page.getByRole('button', { name: 'Logout' }).click()
     await expect(page.getByText('Continue with Google')).toBeVisible({ timeout: 15000 })
+
+    await expect.poll(() => sessionIsAlive(thisDevice)).toBe(false)
+    expect(await sessionIsAlive(otherDevice)).toBe(true)
   })
 })

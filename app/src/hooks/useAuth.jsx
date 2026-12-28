@@ -262,6 +262,8 @@ export function AuthProvider({ children }) {
   // next account on a shared device doesn't receive this account's reminders.
   // Capped and best-effort: sign-out must never hang offline - the
   // push_subscriptions_single_owner trigger is the real guarantee.
+  // scope 'local' ends only this device's session (Sreeni, 2026-12-28);
+  // supabase-js defaults to 'global', which signs out every device.
   const signOut = async () => {
     clearAllCaches()
     const userId = session?.user?.id
@@ -270,7 +272,7 @@ export function AuthProvider({ children }) {
       releaseFCMToken(),
       userId && !Capacitor.isNativePlatform() ? releaseWebPushEndpoint(userId) : null,
     ]), 'Sign-out cleanup', 3000).catch(() => {})
-    return supabase.auth.signOut()
+    return supabase.auth.signOut({ scope: 'local' })
   }
 
   // Recovery: email a reset link that returns to /reset, then set the new password.
