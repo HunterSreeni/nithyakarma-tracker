@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.3](https://github.com/HunterSreeni/nithyakarma-tracker/compare/app-v1.13.2...app-v1.13.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* **site:** stop PostHog labelling every website visit as a bot ([5fdeeeb](https://github.com/HunterSreeni/nithyakarma-tracker/commit/5fdeeebdaf01aa09a88c1b23e7f26094a30ddd9e))
+
 ## [1.13.2](https://github.com/HunterSreeni/nithyakarma-tracker/compare/app-v1.13.1...app-v1.13.2) (2026-12-28)
 
 
