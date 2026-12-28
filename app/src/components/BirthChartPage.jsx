@@ -68,12 +68,7 @@ function ChartRoute({ charts }) {
   const { chartId } = useParams()
   const details = charts.find((c) => c.id === chartId)
   if (!details) return <Navigate to="/birth-chart" replace />
-  return (
-    <>
-      <BackBar to="/birth-chart" label="All charts" />
-      <ChartView key={details.id} details={details} />
-    </>
-  )
+  return <ChartView key={details.id} details={details} back={<BackBar to="/birth-chart" label="All charts" />} />
 }
 
 function FormRoute({ charts, selfName, familyMembers, onSave, onDelete }) {

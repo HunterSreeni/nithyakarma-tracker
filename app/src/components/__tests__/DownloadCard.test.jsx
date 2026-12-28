@@ -42,7 +42,13 @@ const STATUS = {
   used: { ad_free: false, free_left: 0, video_credits: 0, next_free: '2026-12-01' },
   adfree: { ad_free: true, ad_free_until: '2026-12-12', free_left: 1, video_credits: 0, next_free: '2026-12-01' },
 }
-const renderCard = () => render(<DownloadCard details={details} chart={chart} timeline={timeline} utc={utc} />)
+const renderCard = () => {
+  const view = render(<DownloadCard details={details} chart={chart} timeline={timeline} utc={utc} />)
+  const button = screen.getByRole('button', { name: 'Download' })
+  button.focus() // a real tap focuses it; fireEvent does not
+  fireEvent.click(button)
+  return view
+}
 
 beforeEach(() => {
   h.native = true; h.order = []
@@ -96,6 +102,23 @@ describe('DownloadCard', () => {
     expect(h.deliver).toHaveBeenCalledWith(expect.any(String), 'jadhagam-meera-k.pdf')
   })
 
+  it('opens again with the result when the sheet was closed during a download', async () => {
+    h.status = STATUS.free
+    let finish
+    h.renderJpg.mockReturnValue(new Promise((r) => { finish = r }))
+    h.claimDownload.mockResolvedValue({ allowed: true, via: 'free' })
+    renderCard()
+    await screen.findByText('1 free this month')
+    fireEvent.click(screen.getByRole('button', { name: /Chart image/ }))
+    await vi.waitFor(() => expect(h.renderJpg).toHaveBeenCalled())
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Preparing...' })).toHaveFocus()
+    finish('data:image/jpeg;base64,AAA')
+    expect(await screen.findByText('Your chart image (JPG) is ready.')).toBeInTheDocument()
+    expect(h.claimDownload).toHaveBeenCalledTimes(1)
+  })
+
   it('never uses a download when the file fails to build', async () => {
     h.status = STATUS.free
     h.renderJpg.mockRejectedValue(new Error('canvas blew up'))
@@ -125,8 +148,12 @@ describe('DownloadCard', () => {
     renderCard()
     await screen.findByText('Free one used')
     fireEvent.click(screen.getByRole('button', { name: /Full jadhagam/ }))
-    expect(await screen.findByRole('dialog')).toHaveTextContent('full jadhagam (PDF)')
+    expect(await screen.findByText(/Watch a short video/)).toHaveTextContent('full jadhagam (PDF)')
     expect(h.claimDownload).not.toHaveBeenCalled()
+    // Keyboard focus follows the sheet's new content and stays inside it.
+    expect(screen.getByRole('button', { name: 'Watch video and download' })).toHaveFocus()
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })
+    expect(screen.getByRole('button', { name: 'Not now' })).toHaveFocus()
     fireEvent.click(screen.getByRole('button', { name: 'Watch video and download' }))
     expect(await screen.findByText('Your full jadhagam (PDF) is ready.')).toBeInTheDocument()
     expect(h.showRewardedVideo).toHaveBeenCalledWith({ userId: 'u1', grantId: 'grant-1' })
@@ -159,7 +186,7 @@ describe('DownloadCard', () => {
     renderCard()
     await screen.findByText('1 free this month')
     fireEvent.click(screen.getByRole('button', { name: /Chart image/ }))
-    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: /free download is used/ })).toBeInTheDocument()
     expect(h.deliver).not.toHaveBeenCalled()
   })
 
@@ -169,7 +196,7 @@ describe('DownloadCard', () => {
     renderCard()
     await screen.findByText('Free one used')
     fireEvent.click(screen.getByRole('button', { name: /Chart image/ }))
-    expect(await screen.findByRole('dialog')).toHaveTextContent('Download more in the Nithyakarma app')
+    expect(await screen.findByRole('dialog', { name: /free download is used/ })).toHaveTextContent('Download more in the Nithyakarma app')
     expect(screen.queryByRole('button', { name: 'Watch video and download' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -180,7 +207,7 @@ describe('DownloadCard', () => {
     const { container } = renderCard()
     await screen.findByText('Free one used')
     fireEvent.click(screen.getByRole('button', { name: /Chart image/ }))
-    await screen.findByRole('dialog')
+    await screen.findByRole('dialog', { name: /free download is used/ })
     const res = await axe.run(container, { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } } })
     expect(res.violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => v.id)).toEqual([])
   })
